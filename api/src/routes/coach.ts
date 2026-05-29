@@ -1,0 +1,136 @@
+import { Hono } from 'hono'
+import { and, eq, desc } from 'drizzle-orm'
+import { db } from '../db/index.js'
+import { coaches, availabilitySlots, bookings, groupLessons } from '../db/schema.js'
+import { requireAuth, requireRole } from '../middleware/auth.js'
+import { sendCancellationEmail } from '../services/email.js'
+
+const router = new Hono()
+router.use('*', requireAuth, requireRole('coach'))
+
+async function getCoachForUser(userId: string) {
+  const rows = await db.select().from(coaches).where(eq(coaches.userId, userId)).limit(1)
+  return rows[0] ?? null
+}
+
+router.get('/me', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+  return c.json(coach)
+})
+
+router.put('/me', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+  const { bio, photoUrl, instagram, specialties } = await c.req.json<{
+    bio?: string; photoUrl?: string; instagram?: string; specialties?: string[]
+  }>()
+  await db.update(coaches)
+    .set({ bio, photoUrl, instagram, specialties: specialties ?? coach.specialties })
+    .where(eq(coaches.id, coach.id))
+  return c.json({ ok: true })
+})
+
+router.get('/bookings', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+  const status = c.req.query('status')
+  const conditions = [eq(bookings.coachId, coach.id)]
+  if (status) conditions.push(eq(bookings.status, status))
+  const rows = await db.select().from(bookings)
+    .where(and(...conditions))
+    .orderBy(desc(bookings.lessonDate), desc(bookings.startTime))
+  return c.json(rows)
+})
+
+router.get('/availability', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+  const slots = await db.select().from(availabilitySlots)
+    .where(eq(availabilitySlots.coachId, coach.id))
+    .orderBy(availabilitySlots.dayOfWeek, availabilitySlots.startTime)
+  return c.json(slots)
+})
+
+router.put('/availability', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+  const { slots } = await c.req.json<{
+    slots: Array<{ dayOfWeek: number; startTime: string; endTime: string }>
+  }>()
+  await db.delete(availabilitySlots).where(eq(availabilitySlots.coachId, coach.id))
+  if (slots.length > 0) {
+    await db.insert(availabilitySlots).values(slots.map(s => ({ coachId: coach.id, ...s })))
+  }
+  return c.json({ ok: true })
+})
+
+router.get('/lessons', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+  const rows = await db.select().from(groupLessons)
+    .where(eq(groupLessons.coachId, coach.id))
+    .orderBy(desc(groupLessons.startsAt))
+  return c.json(rows)
+})
+
+router.post('/lessons', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+  const body = await c.req.json<{
+    title: string; description?: string; locationName: string; city: string
+    startsAt: string; durationMinutes?: number; maxParticipants: number; priceNzd: number
+  }>()
+  const inserted = await db.insert(groupLessons).values({
+    coachId: coach.id,
+    title: body.title,
+    description: body.description ?? null,
+    locationName: body.locationName,
+    city: body.city,
+    startsAt: new Date(body.startsAt),
+    durationMinutes: body.durationMinutes ?? 60,
+    maxParticipants: body.maxParticipants,
+    priceNzd: body.priceNzd
+  }).returning()
+  return c.json(inserted[0], 201)
+})
+
+router.put('/lessons/:id', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+  const lessonId = c.req.param('id')
+  const rows = await db.select().from(groupLessons)
+    .where(and(eq(groupLessons.id, lessonId), eq(groupLessons.coachId, coach.id))).limit(1)
+  if (!rows[0]) return c.json({ error: 'Lesson not found' }, 404)
+  const body = await c.req.json<Partial<{
+    title: string; description: string; locationName: string
+    city: string; startsAt: string; maxParticipants: number; priceNzd: number
+  }>>()
+  await db.update(groupLessons).set({
+    ...body,
+    startsAt: body.startsAt ? new Date(body.startsAt) : undefined
+  }).where(eq(groupLessons.id, lessonId))
+  return c.json({ ok: true })
+})
+
+router.delete('/lessons/:id', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+  const lessonId = c.req.param('id')
+  const lessonRows = await db.select().from(groupLessons)
+    .where(and(eq(groupLessons.id, lessonId), eq(groupLessons.coachId, coach.id))).limit(1)
+  if (!lessonRows[0]) return c.json({ error: 'Lesson not found' }, 404)
+  await db.update(groupLessons).set({ status: 'cancelled' }).where(eq(groupLessons.id, lessonId))
+  const confirmed = await db.select().from(bookings)
+    .where(and(eq(bookings.groupLessonId, lessonId), eq(bookings.status, 'confirmed')))
+  const lesson = lessonRows[0]
+  const d = new Date(lesson.startsAt)
+  const when = d.toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+  await Promise.allSettled(confirmed.map(b => sendCancellationEmail({
+    parentEmail: b.parentEmail, parentName: b.parentName,
+    childName: b.childName, when, coachName: coach.name
+  })))
+  return c.json({ ok: true })
+})
+
+export default router
