@@ -4,8 +4,9 @@ import { db } from '../db/index.js'
 import { coaches, availabilitySlots, bookings, groupLessons } from '../db/schema.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
 import { sendCancellationEmail } from '../services/email.js'
+import type { AppVariables } from '../lib/types.js'
 
-const router = new Hono()
+const router = new Hono<{ Variables: AppVariables }>()
 router.use('*', requireAuth, requireRole('coach'))
 
 async function getCoachForUser(userId: string) {

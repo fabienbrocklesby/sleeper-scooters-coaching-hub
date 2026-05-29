@@ -4,8 +4,9 @@ import bcrypt from 'bcrypt'
 import { db } from '../db/index.js'
 import { coaches, users, bookings, groupLessons } from '../db/schema.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
+import type { AppVariables } from '../lib/types.js'
 
-const router = new Hono()
+const router = new Hono<{ Variables: AppVariables }>()
 router.use('*', requireAuth, requireRole('admin'))
 
 router.get('/coaches', async (c) => {

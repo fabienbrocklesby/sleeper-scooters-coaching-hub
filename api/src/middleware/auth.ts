@@ -1,8 +1,9 @@
 import type { Context, Next } from 'hono'
 import { getCookie } from 'hono/cookie'
 import { verifyToken } from '../lib/jwt.js'
+import type { AppVariables } from '../lib/types.js'
 
-export async function requireAuth(c: Context, next: Next) {
+export async function requireAuth(c: Context<{ Variables: AppVariables }>, next: Next) {
   const token = getCookie(c, 'session')
   if (!token) return c.json({ error: 'Unauthenticated' }, 401)
 
@@ -17,7 +18,7 @@ export async function requireAuth(c: Context, next: Next) {
 }
 
 export function requireRole(role: 'admin' | 'coach') {
-  return async (c: Context, next: Next) => {
+  return async (c: Context<{ Variables: AppVariables }>, next: Next) => {
     const userRole = c.get('userRole')
     if (userRole !== role) return c.json({ error: 'Forbidden' }, 403)
     await next()
