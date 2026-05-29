@@ -9,6 +9,7 @@
     "test": "vitest run",
     "migrate": "drizzle-kit push"
   },
+  "engines": { "node": ">=18.14.1" },
   "dependencies": {
     "@hono/node-server": "^1.13.0",
     "bcrypt": "^5.1.1",

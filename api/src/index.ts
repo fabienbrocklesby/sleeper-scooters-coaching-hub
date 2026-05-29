@@ -12,6 +12,11 @@ import coachRoutes from './routes/coach.js'
 import adminRoutes from './routes/admin.js'
 import { startCleanupJob } from './lib/cleanup.js'
 
+const requiredEnv = ['DATABASE_URL', 'JWT_SECRET', 'WEB_ORIGIN', 'SHOPIFY_STORE_DOMAIN', 'SHOPIFY_ADMIN_API_TOKEN', 'SHOPIFY_WEBHOOK_SECRET', 'RESEND_API_KEY', 'RESEND_FROM'] as const
+for (const key of requiredEnv) {
+  if (!process.env[key]) throw new Error(`Missing required env var: ${key}`)
+}
+
 const app = new Hono()
 
 app.use('*', cors({
