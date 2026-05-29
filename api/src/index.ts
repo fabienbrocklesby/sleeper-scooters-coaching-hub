@@ -1,0 +1,40 @@
+import 'dotenv/config'
+import { serve } from '@hono/node-server'
+import { Hono } from 'hono'
+import { cors } from 'hono/cors'
+import authRoutes from './routes/auth.js'
+import coachesRoutes from './routes/coaches.js'
+import availabilityRoutes from './routes/availability.js'
+import lessonsRoutes from './routes/lessons.js'
+import bookingsRoutes from './routes/bookings.js'
+import webhooksRoutes from './routes/webhooks.js'
+import coachRoutes from './routes/coach.js'
+import adminRoutes from './routes/admin.js'
+import { startCleanupJob } from './lib/cleanup.js'
+
+const app = new Hono()
+
+app.use('*', cors({
+  origin: process.env.WEB_ORIGIN!,
+  credentials: true
+}))
+
+app.get('/api/health', (c) => c.json({ ok: true }))
+
+app.route('/api/auth', authRoutes)
+app.route('/api/coaches', coachesRoutes)
+app.route('/api/coaches', availabilityRoutes)
+app.route('/api/lessons', lessonsRoutes)
+app.route('/api/bookings', bookingsRoutes)
+app.route('/api/webhooks', webhooksRoutes)
+app.route('/api/coach', coachRoutes)
+app.route('/api/admin', adminRoutes)
+
+startCleanupJob()
+
+const port = Number(process.env.PORT ?? 3001)
+serve({ fetch: app.fetch, port }, () => {
+  console.log(`API running on port ${port}`)
+})
+
+export default app
