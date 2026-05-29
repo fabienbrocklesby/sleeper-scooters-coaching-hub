@@ -1,0 +1,57 @@
+import type { PageServerLoad, Actions } from './$types'
+import { redirect, fail } from '@sveltejs/kit'
+import { api } from '$lib/api.js'
+
+export const load: PageServerLoad = async ({ locals, cookies }) => {
+  if (!locals.user || locals.user.role !== 'admin') {
+    redirect(302, '/login')
+  }
+  const cookie = cookies.get('session') ?? ''
+  const coaches = await api.adminGetCoaches(cookie)
+  return { coaches }
+}
+
+export const actions: Actions = {
+  create: async ({ request, cookies, locals }) => {
+    if (!locals.user || locals.user.role !== 'admin') {
+      redirect(302, '/login')
+    }
+    const cookie = cookies.get('session') ?? ''
+    const data = await request.formData()
+
+    const name = (data.get('name') as string | null)?.trim()
+    const email = (data.get('email') as string | null)?.trim()
+    const password = (data.get('password') as string | null)?.trim()
+    const city = (data.get('city') as string | null)?.trim()
+    const hourlyRateDollars = parseFloat((data.get('hourlyRate') as string) ?? '0')
+    const bio = (data.get('bio') as string | null)?.trim() || null
+    const photoUrl = (data.get('photoUrl') as string | null)?.trim() || null
+    const instagram = (data.get('instagram') as string | null)?.trim() || null
+    const specialtiesRaw = (data.get('specialties') as string | null)?.trim() ?? ''
+    const isActive = data.get('isActive') === 'on'
+
+    if (!name || !email || !password || !city) {
+      return fail(400, { error: 'Name, email, password and city are required.' })
+    }
+
+    if (isNaN(hourlyRateDollars) || hourlyRateDollars < 0) {
+      return fail(400, { error: 'Hourly rate must be a valid number.' })
+    }
+
+    const specialties = specialtiesRaw
+      ? specialtiesRaw.split(',').map((s) => s.trim()).filter(Boolean)
+      : []
+
+    const hourlyRate = Math.round(hourlyRateDollars * 100)
+
+    try {
+      await api.adminCreateCoach(
+        { name, email, password, city, hourlyRate, bio, photoUrl, instagram, specialties, isActive },
+        cookie
+      )
+      return { success: 'Coach created successfully.' }
+    } catch (e) {
+      return fail(400, { error: String(e) })
+    }
+  }
+}
