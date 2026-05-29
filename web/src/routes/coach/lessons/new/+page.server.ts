@@ -26,20 +26,28 @@ export const actions: Actions = {
     const maxParticipants = parseInt(formData.get('maxParticipants') as string, 10)
     const priceInput = parseFloat(formData.get('priceNzd') as string)
 
+    const formValues = {
+      title, description, locationName, city,
+      startsAt: startsAtRaw,
+      durationMinutes: isNaN(durationMinutes) ? undefined : durationMinutes,
+      maxParticipants: isNaN(maxParticipants) ? undefined : maxParticipants,
+      priceNzd: isNaN(priceInput) ? undefined : priceInput,
+    }
+
     if (!title || !locationName || !city || !startsAtRaw) {
-      return fail(400, { error: 'Title, location, city, and start time are required.' })
+      return fail(400, { error: 'Title, location, city, and start time are required.', ...formValues })
     }
 
     if (isNaN(durationMinutes) || durationMinutes < 1) {
-      return fail(400, { error: 'Duration must be a positive number.' })
+      return fail(400, { error: 'Duration must be a positive number.', ...formValues })
     }
 
     if (isNaN(maxParticipants) || maxParticipants < 1) {
-      return fail(400, { error: 'Max participants must be a positive number.' })
+      return fail(400, { error: 'Max participants must be a positive number.', ...formValues })
     }
 
     if (isNaN(priceInput) || priceInput < 0) {
-      return fail(400, { error: 'Price must be a non-negative number.' })
+      return fail(400, { error: 'Price must be a non-negative number.', ...formValues })
     }
 
     // Convert datetime-local to ISO string
@@ -53,7 +61,7 @@ export const actions: Actions = {
         cookie
       )
     } catch (err) {
-      return fail(500, { error: err instanceof Error ? err.message : 'Failed to create lesson.' })
+      return fail(500, { error: err instanceof Error ? err.message : 'Failed to create lesson.', ...formValues })
     }
 
     redirect(302, '/coach/lessons')

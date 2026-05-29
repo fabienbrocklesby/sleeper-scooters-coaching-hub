@@ -28,12 +28,19 @@ export const actions: Actions = {
     const hourlyRateInput = parseFloat(formData.get('hourlyRate') as string)
     const isActive = formData.get('isActive') === 'on'
 
+    const formValues = {
+      name, bio, photoUrl, city, instagram,
+      specialties: specialtiesRaw,
+      hourlyRate: isNaN(hourlyRateInput) ? undefined : hourlyRateInput,
+      isActive,
+    }
+
     if (!name || !city) {
-      return fail(400, { error: 'Name and city are required.' })
+      return fail(400, { error: 'Name and city are required.', ...formValues })
     }
 
     if (isNaN(hourlyRateInput) || hourlyRateInput < 0) {
-      return fail(400, { error: 'Hourly rate must be a non-negative number.' })
+      return fail(400, { error: 'Hourly rate must be a non-negative number.', ...formValues })
     }
 
     const specialties = specialtiesRaw
@@ -49,7 +56,7 @@ export const actions: Actions = {
         cookie
       )
     } catch (err) {
-      return fail(500, { error: err instanceof Error ? err.message : 'Failed to update profile.' })
+      return fail(500, { error: err instanceof Error ? err.message : 'Failed to update profile.', ...formValues })
     }
 
     return { success: true }
