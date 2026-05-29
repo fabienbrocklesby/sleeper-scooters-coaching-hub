@@ -1,0 +1,71 @@
+import {
+  pgTable, uuid, varchar, text, boolean,
+  timestamp, smallint, integer, time, date
+} from 'drizzle-orm/pg-core'
+
+export const users = pgTable('users', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  email: varchar('email', { length: 255 }).notNull().unique(),
+  passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+  role: varchar('role', { length: 10 }).notNull(), // 'admin' | 'coach'
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+})
+
+export const coaches = pgTable('coaches', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id').references(() => users.id).notNull(),
+  name: varchar('name', { length: 255 }).notNull(),
+  bio: text('bio'),
+  photoUrl: varchar('photo_url', { length: 500 }),
+  city: varchar('city', { length: 100 }).notNull(),
+  instagram: varchar('instagram', { length: 100 }),
+  specialties: text('specialties').array().notNull().default([]),
+  hourlyRate: integer('hourly_rate').notNull(), // NZD cents
+  isActive: boolean('is_active').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+})
+
+export const availabilitySlots = pgTable('availability_slots', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  coachId: uuid('coach_id').references(() => coaches.id, { onDelete: 'cascade' }).notNull(),
+  dayOfWeek: smallint('day_of_week').notNull(), // 0=Sun, 6=Sat
+  startTime: time('start_time').notNull(),
+  endTime: time('end_time').notNull()
+})
+
+export const groupLessons = pgTable('group_lessons', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  coachId: uuid('coach_id').references(() => coaches.id).notNull(),
+  title: varchar('title', { length: 255 }).notNull(),
+  description: text('description'),
+  locationName: varchar('location_name', { length: 255 }).notNull(),
+  city: varchar('city', { length: 100 }).notNull(),
+  startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+  durationMinutes: integer('duration_minutes').notNull().default(60),
+  maxParticipants: integer('max_participants').notNull(),
+  priceNzd: integer('price_nzd').notNull(), // NZD cents
+  status: varchar('status', { length: 20 }).notNull().default('open'), // open|full|cancelled
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+})
+
+export const bookings = pgTable('bookings', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  coachId: uuid('coach_id').references(() => coaches.id).notNull(),
+  groupLessonId: uuid('group_lesson_id').references(() => groupLessons.id),
+  bookingType: varchar('booking_type', { length: 10 }).notNull(), // 'private' | 'group'
+  parentName: varchar('parent_name', { length: 255 }).notNull(),
+  parentEmail: varchar('parent_email', { length: 255 }).notNull(),
+  childName: varchar('child_name', { length: 255 }).notNull(),
+  childAge: smallint('child_age'),
+  lessonDate: date('lesson_date'),
+  startTime: time('start_time'),
+  endTime: time('end_time'),
+  shopifyDraftOrderId: varchar('shopify_draft_order_id', { length: 100 }),
+  shopifyOrderId: varchar('shopify_order_id', { length: 100 }),
+  shopifyOrderNumber: varchar('shopify_order_number', { length: 50 }),
+  status: varchar('status', { length: 20 }).notNull().default('pending_payment'),
+  // pending_payment | confirmed | cancelled
+  notes: text('notes'),
+  expiresAt: timestamp('expires_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+})
