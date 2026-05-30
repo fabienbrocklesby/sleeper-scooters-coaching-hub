@@ -1,6 +1,6 @@
 # Sleeper Scooters Coaching Hub
 
-Full-stack coaching platform for Sleeper Scooters. Handles coach onboarding, lesson scheduling, availability management, customer bookings, and group lesson administration — integrated with Shopify for payments.
+Full-stack coaching platform for Sleeper Scooters. Handles coach onboarding, lesson scheduling, availability management, customer bookings, and group lesson administration, integrated with Shopify for payments.
 
 ## Stack
 
@@ -23,8 +23,8 @@ Full-stack coaching platform for Sleeper Scooters. Handles coach onboarding, les
 │       └── db/           # Drizzle schema + migrations
 ├── web/          # SvelteKit frontend
 │   └── src/routes/
-│       ├── admin/        # Admin dashboard — coaches, lessons, bookings
-│       ├── coach/        # Coach dashboard — availability, parks, profile
+│       ├── admin/        # Admin dashboard: coaches, lessons, bookings
+│       ├── coach/        # Coach dashboard: availability, parks, profile
 │       ├── coaches/      # Public coach directory
 │       └── book/         # Customer booking flow
 ├── docs/         # Specs and implementation plans
