@@ -7,8 +7,11 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
     redirect(302, '/login')
   }
   const cookie = cookies.get('session') ?? ''
-  const lessons = await api.getMyLessons(cookie)
-  return { lessons }
+  const [lessons, bookings] = await Promise.all([
+    api.getMyLessons(cookie),
+    api.getMyBookings(cookie),
+  ])
+  return { lessons, bookings }
 }
 
 export const actions: Actions = {
