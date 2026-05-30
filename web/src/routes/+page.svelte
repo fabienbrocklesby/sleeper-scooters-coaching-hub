@@ -1,5 +1,6 @@
 <script lang="ts">
   import PublicNav from '$lib/components/PublicNav.svelte'
+  import { reveal } from '$lib/actions/reveal.js'
 </script>
 
 <svelte:head>
@@ -32,7 +33,7 @@
 
   <!-- What is this -->
   <section class="what-section">
-    <div class="what-inner">
+    <div class="what-inner" use:reveal>
       <div class="overline">SLEEPER COACHING</div>
       <p class="what-headline">
         This isn't your average lesson. You're training with riders who are actually on the Sleeper team.
@@ -46,9 +47,9 @@
   <!-- Why different -->
   <section class="why-section">
     <div class="container">
-      <h2 class="section-title">Why it's different</h2>
+      <h2 class="section-title" use:reveal>Why it's different</h2>
       <div class="why-grid">
-        <div class="why-card">
+        <div class="why-card" use:reveal={{ delay: 0 }}>
           <div class="why-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -59,7 +60,7 @@
           <h3>Real riders</h3>
           <p>Not PE teachers. The Sleeper team: the people actually shaping NZ scootering.</p>
         </div>
-        <div class="why-card">
+        <div class="why-card" use:reveal={{ delay: 120 }}>
           <div class="why-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
@@ -69,7 +70,7 @@
           <h3>Your local park</h3>
           <p>Sessions at your nearest skatepark. No travel, no strangers' places.</p>
         </div>
-        <div class="why-card">
+        <div class="why-card" use:reveal={{ delay: 240 }}>
           <div class="why-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -89,19 +90,19 @@
   <!-- How it works -->
   <section class="how-section">
     <div class="container">
-      <h2 class="section-title">How it works</h2>
+      <h2 class="section-title" use:reveal>How it works</h2>
       <div class="how-steps">
-        <div class="how-step">
+        <div class="how-step" use:reveal={{ delay: 0 }}>
           <div class="step-num">01</div>
           <h3>Find a coach near you</h3>
           <p>Pick your city or region. See all the Sleeper riders coaching in your area.</p>
         </div>
-        <div class="how-step">
+        <div class="how-step" use:reveal={{ delay: 150 }}>
           <div class="step-num">02</div>
           <h3>Choose your session</h3>
           <p>Private, group, or friend group. Book a time that works for you.</p>
         </div>
-        <div class="how-step">
+        <div class="how-step" use:reveal={{ delay: 300 }}>
           <div class="step-num">03</div>
           <h3>Show up and ride</h3>
           <p>Coach confirms, you get the details. Just show up at the park.</p>
@@ -112,7 +113,7 @@
 
   <!-- Final CTA -->
   <section class="cta-section">
-    <div class="cta-inner">
+    <div class="cta-inner" use:reveal>
       <h2>Ready to level up?</h2>
       <p>Sessions available across NZ — find a coach near you today.</p>
       <a href="/coaches" class="btn-cta">Find a coach</a>
@@ -146,6 +147,12 @@
     text-align: center;
   }
 
+  /* Hero entrance — staggered fade-up on load */
+  @keyframes hero-rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
   .hero-badge {
     display: inline-flex;
     align-items: center;
@@ -159,6 +166,7 @@
     color: var(--color-accent);
     margin-bottom: 36px;
     background: var(--color-accent-dim);
+    animation: hero-rise 600ms cubic-bezier(0.19, 1, 0.22, 1) 80ms both;
   }
 
   .hero h1 {
@@ -168,6 +176,7 @@
     letter-spacing: -0.04em;
     margin-bottom: 28px;
     color: var(--color-text);
+    animation: hero-rise 700ms cubic-bezier(0.19, 1, 0.22, 1) 200ms both;
   }
 
   .hero-sub {
@@ -176,12 +185,14 @@
     max-width: 500px;
     margin: 0 auto 40px;
     line-height: 1.7;
+    animation: hero-rise 600ms cubic-bezier(0.19, 1, 0.22, 1) 360ms both;
   }
 
   .hero-cta {
     font-size: var(--text-base);
     padding: 16px 44px;
     border-radius: var(--radius);
+    animation: hero-rise 550ms cubic-bezier(0.19, 1, 0.22, 1) 480ms both;
   }
 
   .trust-strip {
@@ -193,6 +204,7 @@
     margin-top: 32px;
     font-size: var(--text-sm);
     color: var(--color-text-dim);
+    animation: hero-rise 500ms cubic-bezier(0.19, 1, 0.22, 1) 580ms both;
   }
 
   .dot { color: var(--color-border); }
@@ -267,17 +279,34 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    transition:
+      border-color var(--dur-base) ease,
+      background-color var(--dur-base) ease,
+      transform var(--dur-moderate) var(--ease-standard),
+      box-shadow var(--dur-moderate) var(--ease-standard);
+  }
+
+  .why-card:hover {
+    border-color: rgba(192, 57, 43, 0.4);
+    background-color: var(--color-surface-2);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
   }
 
   .why-icon {
     width: 40px;
     height: 40px;
     color: var(--color-accent);
+    transition: transform var(--dur-moderate) var(--ease-standard);
   }
 
   .why-icon svg {
     width: 100%;
     height: 100%;
+  }
+
+  .why-card:hover .why-icon {
+    transform: scale(1.1);
   }
 
   .why-card h3 {
@@ -334,6 +363,7 @@
     color: var(--color-accent);
     line-height: 1;
     margin-bottom: 8px;
+    font-variant-numeric: tabular-nums;
   }
 
   .how-step h3 {
@@ -384,19 +414,29 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--color-accent);
+    background-color: var(--color-accent);
     color: #fff;
     font-size: var(--text-base);
     padding: 16px 48px;
     border-radius: var(--radius);
     font-weight: 700;
-    transition: background 0.15s, transform 0.1s;
+    transition:
+      background-color var(--dur-fast) ease,
+      transform var(--dur-base) var(--ease-standard),
+      box-shadow var(--dur-base) ease;
     text-decoration: none;
+    user-select: none;
   }
 
   .btn-cta:hover {
-    background: var(--color-accent-hover);
-    transform: translateY(-1px);
+    background-color: var(--color-accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(192, 57, 43, 0.35);
+  }
+
+  .btn-cta:active {
+    transform: scale(0.96);
+    box-shadow: none;
   }
 
   .cta-cities {
@@ -433,6 +473,16 @@
   @media (max-width: 480px) {
     .hero-inner {
       padding: 100px 16px 60px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-badge,
+    .hero h1,
+    .hero-sub,
+    .hero-cta,
+    .trust-strip {
+      animation: none;
     }
   }
 </style>

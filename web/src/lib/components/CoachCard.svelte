@@ -44,14 +44,23 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     overflow: hidden;
-    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    transition:
+      transform 250ms cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 150ms ease;
     cursor: pointer;
   }
 
   .coach-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
+    transform: translateY(-6px);
+    box-shadow:
+      0 12px 36px rgba(0,0,0,0.5),
+      0 2px 8px rgba(0,0,0,0.3);
     border-color: var(--color-accent);
+  }
+
+  .coach-card:active {
+    transform: translateY(-2px) scale(0.98);
   }
 
   .photo-wrap {
@@ -65,11 +74,11 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s;
+    transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .coach-card:hover .photo {
-    transform: scale(1.03);
+    transform: scale(1.06);
   }
 
   .photo-placeholder {

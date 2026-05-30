@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { PageData } from './$types'
   import type { Booking } from '$lib/api.js'
+  import { reveal } from '$lib/actions/reveal.js'
 
   let { data }: { data: PageData } = $props()
 
@@ -60,15 +61,15 @@
 </div>
 
 <div class="stat-row">
-  <div class="stat-card">
+  <div class="stat-card" use:reveal={{ delay: 0 }}>
     <div class="stat-label">Upcoming</div>
     <div class="stat-value">{upcoming.length}</div>
   </div>
-  <div class="stat-card">
+  <div class="stat-card" use:reveal={{ delay: 80 }}>
     <div class="stat-label">This week</div>
     <div class="stat-value">{thisWeek.length}</div>
   </div>
-  <div class="stat-card {pendingPayment.length > 0 ? 'stat-accent' : ''}">
+  <div class="stat-card {pendingPayment.length > 0 ? 'stat-accent' : ''}" use:reveal={{ delay: 160 }}>
     <div class="stat-label">Pending payment</div>
     <div class="stat-value">{pendingPayment.length}</div>
   </div>
@@ -88,8 +89,8 @@
 
 {#if filtered.length > 0}
   <div class="booking-list">
-    {#each filtered as booking (booking.id)}
-      <div class="booking-card">
+    {#each filtered as booking, i (booking.id)}
+      <div class="booking-card" use:reveal={{ delay: Math.min(i * 50, 300), threshold: 0.05 }}>
         <div>
           <div class="booking-name">
             {booking.childName}
