@@ -1,11 +1,13 @@
 <script lang="ts">
-  import type { ActionData } from './$types'
+  import type { PageData, ActionData } from './$types'
   import { enhance } from '$app/forms'
 
-  let { form }: { form: ActionData } = $props()
+  let { data, form }: { data: PageData; form: ActionData } = $props()
 
   let loading = $state(false)
 </script>
+
+<svelte:head><title>New Group Lesson — Sleeper Coaching</title></svelte:head>
 
 <div class="page-header">
   <h1>New Group Lesson</h1>
@@ -27,6 +29,8 @@
       }
     }}
   >
+    <input type="hidden" name="city" value={data.city} />
+
     <div class="field">
       <label class="label" for="title">Title <span style="color: var(--color-danger)">*</span></label>
       <input
@@ -49,30 +53,21 @@
       >{form?.description ?? ''}</textarea>
     </div>
 
-    <div class="field-row">
-      <div class="field">
-        <label class="label" for="locationName">Location name <span style="color: var(--color-danger)">*</span></label>
-        <input
-          id="locationName"
-          name="locationName"
-          type="text"
-          placeholder="e.g. Trafalgar Park Skate Area"
-          required
-          value={form?.locationName ?? ''}
-        />
-      </div>
-
-      <div class="field">
-        <label class="label" for="city">City <span style="color: var(--color-danger)">*</span></label>
-        <input
-          id="city"
-          name="city"
-          type="text"
-          placeholder="e.g. Nelson"
-          required
-          value={form?.city ?? ''}
-        />
-      </div>
+    <div class="field">
+      <label class="label" for="locationName">Location <span style="color: var(--color-danger)">*</span></label>
+      {#if data.parks.length > 0}
+        <select id="locationName" name="locationName" required>
+          <option value="" disabled selected={!form?.locationName}>Choose a park...</option>
+          {#each data.parks as park (park.id)}
+            <option value={park.name} selected={form?.locationName === park.name}>{park.name}</option>
+          {/each}
+        </select>
+      {:else}
+        <p class="no-parks-hint">
+          You haven't added any parks yet. <a href="/coach/parks">Add parks in My Parks</a> first.
+        </p>
+        <input type="hidden" name="locationName" value="" />
+      {/if}
     </div>
 
     <div class="field">
@@ -112,7 +107,7 @@
 
     <div class="form-actions">
       <a href="/coach/lessons" class="btn btn-ghost">Cancel</a>
-      <button class="btn btn-primary" type="submit" disabled={loading}>
+      <button class="btn btn-primary" type="submit" disabled={loading || data.parks.length === 0}>
         {loading ? 'Creating...' : 'Create lesson'}
       </button>
     </div>
@@ -136,5 +131,18 @@
   textarea {
     resize: vertical;
     min-height: 80px;
+  }
+
+  .no-parks-hint {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    padding: 12px;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .no-parks-hint a {
+    color: var(--color-accent);
   }
 </style>

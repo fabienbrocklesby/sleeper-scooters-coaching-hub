@@ -53,6 +53,8 @@
   }
 </script>
 
+<svelte:head><title>Coaches — Sleeper Coaching Admin</title></svelte:head>
+
 <div class="page-header">
   <h1>Coaches</h1>
   <p>Manage coach accounts and profiles.</p>

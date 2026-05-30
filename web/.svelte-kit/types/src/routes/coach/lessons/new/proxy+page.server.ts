@@ -3,11 +3,16 @@ import type { PageServerLoad, Actions } from './$types'
 import { redirect, fail } from '@sveltejs/kit'
 import { api } from '$lib/api.js'
 
-export const load = async ({ locals }: Parameters<PageServerLoad>[0]) => {
+export const load = async ({ locals, cookies }: Parameters<PageServerLoad>[0]) => {
   if (!locals.user || locals.user.role !== 'coach') {
     redirect(302, '/login')
   }
-  return {}
+  const cookie = cookies.get('session') ?? ''
+  const [profile, { parks }] = await Promise.all([
+    api.getMyProfile(cookie),
+    api.getCoachSkateparks(cookie)
+  ])
+  return { parks, city: profile.city }
 }
 
 export const actions = {
@@ -34,7 +39,7 @@ export const actions = {
     }
 
     if (!title || !locationName || !city || !startsAtRaw) {
-      return fail(400, { error: 'Title, location, city, and start time are required.', ...formValues })
+      return fail(400, { error: 'Title, location, and start time are required.', ...formValues })
     }
 
     if (isNaN(durationMinutes) || durationMinutes < 1) {

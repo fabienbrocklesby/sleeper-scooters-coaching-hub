@@ -23,6 +23,8 @@
   }
 </script>
 
+<svelte:head><title>Group Lessons — Sleeper Coaching</title></svelte:head>
+
 <div class="page-header">
   <div class="header-row">
     <div>

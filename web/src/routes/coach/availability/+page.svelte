@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { PageData, ActionData } from './$types'
+  import type { Skatepark } from '$lib/api.js'
   import { enhance } from '$app/forms'
 
   let { data, form }: { data: PageData; form: ActionData } = $props()
 
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-  // slots is the mutable state — initialised from loaded data
   let slots = $state<{ dayOfWeek: number; startTime: string; endTime: string }[]>(
     data.availability.map((s: { dayOfWeek: number; startTime: string; endTime: string }) => ({
       dayOfWeek: s.dayOfWeek,
@@ -15,11 +15,20 @@
     }))
   )
 
-  let activeDay = $state(1) // default Mon
+  // exclusions: set of "dayOfWeek:skateparkId" strings where coach is NOT at that park
+  let exclusionSet = $state(
+    new Set<string>(
+      data.exclusions.map((e: { dayOfWeek: number; skateparkId: string }) => `${e.dayOfWeek}:${e.skateparkId}`)
+    )
+  )
+
+  let activeDay = $state(1)
   let newStart = $state('09:00')
   let newEnd = $state('17:00')
 
   let daySlots = $derived(slots.filter(s => s.dayOfWeek === activeDay))
+
+  let parks: Skatepark[] = data.parks
 
   function addSlot() {
     if (newStart >= newEnd) return
@@ -28,12 +37,10 @@
 
   function removeSlot(index: number) {
     const target = daySlots[index]
-    // Find the actual index in slots by matching all fields
     const globalIndex = slots.findIndex(
       (s, i) => s.dayOfWeek === target.dayOfWeek &&
                 s.startTime === target.startTime &&
                 s.endTime === target.endTime &&
-                // handle duplicates by tracking removal order
                 slots.indexOf(s) === i
     )
     if (globalIndex !== -1) {
@@ -44,7 +51,24 @@
   function hasSlotsOnDay(day: number): boolean {
     return slots.some(s => s.dayOfWeek === day)
   }
+
+  function toggleExclusion(dow: number, parkId: string) {
+    const key = `${dow}:${parkId}`
+    const next = new Set(exclusionSet)
+    if (next.has(key)) next.delete(key)
+    else next.add(key)
+    exclusionSet = next
+  }
+
+  let exclusionsArray = $derived(
+    [...exclusionSet].map(key => {
+      const [day, parkId] = key.split(':')
+      return { dayOfWeek: parseInt(day, 10), skateparkId: parkId }
+    })
+  )
 </script>
+
+<svelte:head><title>Availability — Sleeper Coaching</title></svelte:head>
 
 <div class="page-header">
   <h1>Availability</h1>
@@ -86,11 +110,7 @@
         {#each daySlots as slot, i (slot.startTime + slot.endTime + i)}
           <div class="slot-row">
             <span class="slot-time">{slot.startTime} – {slot.endTime}</span>
-            <button
-              class="btn btn-ghost remove-btn"
-              type="button"
-              onclick={() => removeSlot(i)}
-            >
+            <button class="btn btn-ghost remove-btn" type="button" onclick={() => removeSlot(i)}>
               Remove
             </button>
           </div>
@@ -122,18 +142,38 @@
         <p class="time-error">End time must be after start time.</p>
       {/if}
     </div>
+
+    {#if parks.length > 1}
+      <div class="parks-section">
+        <h4>Parks on {DAYS[activeDay]}</h4>
+        <p class="parks-hint">By default you're available at all your parks. Uncheck any you won't be at.</p>
+        <div class="park-checks">
+          {#each parks as park (park.id)}
+            {@const excluded = exclusionSet.has(`${activeDay}:${park.id}`)}
+            <label class="park-check-row">
+              <input
+                type="checkbox"
+                checked={!excluded}
+                onchange={() => toggleExclusion(activeDay, park.id)}
+                style="width: auto;"
+              />
+              <span class:muted={excluded}>{park.name}</span>
+            </label>
+          {/each}
+        </div>
+      </div>
+    {/if}
   </div>
 
   <form method="POST" use:enhance class="save-form">
     <input type="hidden" name="slots" value={JSON.stringify(slots)} />
+    <input type="hidden" name="exclusions" value={JSON.stringify(exclusionsArray)} />
     <button class="btn btn-primary" type="submit">Save availability</button>
   </form>
 </div>
 
 <style>
-  .avail-editor {
-    max-width: 600px;
-  }
+  .avail-editor { max-width: 600px; }
 
   .day-tabs {
     display: flex;
@@ -155,16 +195,8 @@
     transition: background 0.15s, color 0.15s, border-color 0.15s;
   }
 
-  .day-tab:hover {
-    color: var(--color-text);
-    border-color: var(--color-text-muted);
-  }
-
-  .day-tab.active {
-    background: var(--color-accent-dim);
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-  }
+  .day-tab:hover { color: var(--color-text); border-color: var(--color-text-muted); }
+  .day-tab.active { background: var(--color-accent-dim); color: var(--color-accent); border-color: var(--color-accent); }
 
   .dot {
     display: inline-block;
@@ -184,24 +216,11 @@
     margin-bottom: 24px;
   }
 
-  .day-heading {
-    font-size: var(--text-base);
-    font-weight: 700;
-    margin-bottom: 16px;
-  }
+  .day-heading { font-size: var(--text-base); font-weight: 700; margin-bottom: 16px; }
 
-  .empty-day {
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-    margin-bottom: 24px;
-  }
+  .empty-day { color: var(--color-text-muted); font-size: var(--text-sm); margin-bottom: 24px; }
 
-  .slot-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 24px;
-  }
+  .slot-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
 
   .slot-row {
     display: flex;
@@ -213,16 +232,8 @@
     padding: 10px 16px;
   }
 
-  .slot-time {
-    font-size: var(--text-sm);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .remove-btn {
-    padding: 6px 12px;
-    font-size: var(--text-xs);
-  }
+  .slot-time { font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .remove-btn { padding: 6px 12px; font-size: var(--text-xs); }
 
   .add-window h4 {
     font-size: var(--text-sm);
@@ -233,29 +244,43 @@
     letter-spacing: 0.05em;
   }
 
-  .time-inputs {
-    display: flex;
-    align-items: flex-end;
-    gap: 12px;
+  .time-inputs { display: flex; align-items: flex-end; gap: 12px; }
+  .time-inputs .field { flex: 1; margin-bottom: 0; }
+  .time-inputs .btn { flex-shrink: 0; padding: 10px 20px; }
+  .time-error { font-size: var(--text-xs); color: var(--color-danger); margin-top: 8px; }
+
+  .parks-section {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
   }
 
-  .time-inputs .field {
-    flex: 1;
-    margin-bottom: 0;
+  .parks-section h4 {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
 
-  .time-inputs .btn {
-    flex-shrink: 0;
-    padding: 10px 20px;
-  }
-
-  .time-error {
+  .parks-hint {
     font-size: var(--text-xs);
-    color: var(--color-danger);
-    margin-top: 8px;
+    color: var(--color-text-muted);
+    margin-bottom: 12px;
   }
 
-  .save-form {
+  .park-checks { display: flex; flex-direction: column; gap: 8px; }
+
+  .park-check-row {
     display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--text-sm);
+    cursor: pointer;
   }
+
+  .muted { color: var(--color-text-muted); text-decoration: line-through; }
+
+  .save-form { display: flex; }
 </style>

@@ -13,6 +13,8 @@
   let specialtiesDisplay = $derived((profile.specialties ?? []).join(', '))
 </script>
 
+<svelte:head><title>Profile — Sleeper Coaching</title></svelte:head>
+
 <div class="page-header">
   <h1>Profile</h1>
   <p>Update your public coaching profile.</p>

@@ -22,6 +22,8 @@
   }
 </script>
 
+<svelte:head><title>Bookings — Sleeper Coaching Admin</title></svelte:head>
+
 <div class="page-header">
   <h1>Bookings</h1>
   <p>All bookings across private and group sessions.</p>

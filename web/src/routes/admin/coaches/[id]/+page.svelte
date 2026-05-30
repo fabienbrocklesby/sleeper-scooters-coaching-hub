@@ -42,6 +42,8 @@
   }
 </script>
 
+<svelte:head><title>Edit Coach — Sleeper Coaching Admin</title></svelte:head>
+
 <div class="page-header">
   <a href="/admin/coaches" style="font-size: var(--text-sm); color: var(--color-text-muted);">&larr; Back to coaches</a>
   <h1 style="margin-top: 8px;">Edit Coach</h1>

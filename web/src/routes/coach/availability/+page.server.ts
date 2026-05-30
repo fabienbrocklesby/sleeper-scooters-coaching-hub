@@ -7,8 +7,11 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
     redirect(302, '/login')
   }
   const cookie = cookies.get('session') ?? ''
-  const availability = await api.getMyAvailability(cookie)
-  return { availability }
+  const [availability, { parks, exclusions }] = await Promise.all([
+    api.getMyAvailability(cookie),
+    api.getCoachSkateparks(cookie)
+  ])
+  return { availability, parks, exclusions }
 }
 
 export const actions: Actions = {
@@ -19,16 +22,22 @@ export const actions: Actions = {
     const cookie = cookies.get('session') ?? ''
     const formData = await request.formData()
     const slotsJson = formData.get('slots') as string
+    const exclusionsJson = formData.get('exclusions') as string
 
     let slots: { dayOfWeek: number; startTime: string; endTime: string }[]
+    let exclusions: { dayOfWeek: number; skateparkId: string }[] = []
     try {
       slots = JSON.parse(slotsJson)
+      if (exclusionsJson) exclusions = JSON.parse(exclusionsJson)
     } catch {
-      return fail(400, { error: 'Invalid slot data.' })
+      return fail(400, { error: 'Invalid data.' })
     }
 
     try {
-      await api.setMyAvailability(slots, cookie)
+      await Promise.all([
+        api.setMyAvailability(slots, cookie),
+        api.setCoachSkateparkExclusions(exclusions, cookie)
+      ])
     } catch (err) {
       return fail(500, { error: err instanceof Error ? err.message : 'Failed to save availability.' })
     }
