@@ -38,7 +38,7 @@ router.put('/me', async (c) => {
     ? Math.min(Math.max(1, Math.round(bookingWindowMaxDays)), 365)
     : undefined
   const minGroupSize = friendGroupMinParticipants !== undefined
-    ? Math.min(Math.max(1, Math.round(friendGroupMinParticipants)), 20)
+    ? Math.min(Math.max(1, Math.round(friendGroupMinParticipants)), 8)
     : undefined
   await db.update(coaches)
     .set({
@@ -255,26 +255,37 @@ router.post('/friend-group-requests/:id/approve', async (c) => {
 
   const startsAt = new Date(`${req.preferredDate}T${req.preferredTime}:00Z`) // UTC, consistent with how lesson startsAt is stored across the app
 
-  const [lesson] = await db.insert(groupLessons).values({
-    coachId: coach.id,
-    friendGroupRequestId: req.id,
-    lessonType: 'friend_group',
-    title: 'Friend Group Session',
-    description: null,
-    locationName,
-    city: coach.city,
-    startsAt,
-    durationMinutes: 60,
-    maxParticipants: coach.groupMaxParticipants,
-    priceNzd: coach.groupRateNzd,
-    status: 'open'
-  }).returning({ id: groupLessons.id })
+  const result = await db.transaction(async (tx) => {
+    const claimed = await tx.update(friendGroupRequests)
+      .set({ status: 'approved' })
+      .where(and(eq(friendGroupRequests.id, requestId), eq(friendGroupRequests.status, 'pending')))
+      .returning({ id: friendGroupRequests.id })
+    if (!claimed[0]) return null
 
-  await db.update(friendGroupRequests)
-    .set({ status: 'approved', groupLessonId: lesson.id })
-    .where(eq(friendGroupRequests.id, requestId))
+    const [lesson] = await tx.insert(groupLessons).values({
+      coachId: coach.id,
+      friendGroupRequestId: req.id,
+      lessonType: 'friend_group',
+      title: 'Friend Group Session',
+      description: null,
+      locationName,
+      city: coach.city,
+      startsAt,
+      durationMinutes: 60,
+      maxParticipants: coach.groupMaxParticipants,
+      priceNzd: coach.groupRateNzd,
+      status: 'open'
+    }).returning({ id: groupLessons.id })
 
-  return c.json({ groupLessonId: lesson.id })
+    await tx.update(friendGroupRequests)
+      .set({ groupLessonId: lesson.id })
+      .where(eq(friendGroupRequests.id, requestId))
+
+    return lesson.id
+  })
+
+  if (!result) return c.json({ error: 'Request is not pending' }, 400)
+  return c.json({ groupLessonId: result })
 })
 
 router.post('/friend-group-requests/:id/reject', async (c) => {

@@ -172,7 +172,7 @@
         name="friendGroupMinParticipants"
         type="number"
         min="1"
-        max="20"
+        max="8"
         value={profile.friendGroupMinParticipants ?? 3}
       />
       <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 4px;">

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { PageData, ActionData } from './$types'
   import { enhance } from '$app/forms'
+  import { page } from '$app/stores'
 
   let { data, form }: { data: PageData; form: ActionData } = $props()
 </script>
@@ -67,7 +68,7 @@
         <h2>Share this with your friends</h2>
         <p>Send this link to other parents — they can sign up below.</p>
         <div class="share-url">
-          <input type="text" readonly value={typeof window !== 'undefined' ? window.location.href : ''} />
+          <input type="text" readonly value={$page.url.href} />
         </div>
       </div>
 

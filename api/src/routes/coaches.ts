@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { eq, and } from 'drizzle-orm'
+import { eq, and, ne } from 'drizzle-orm'
 import { getTableColumns } from 'drizzle-orm'
 import { db } from '../db/index.js'
 import { coaches, groupLessons, skateparks } from '../db/schema.js'
@@ -41,7 +41,8 @@ router.get('/:id', async (c) => {
     .where(
       and(
         eq(groupLessons.coachId, id),
-        eq(groupLessons.status, 'open')
+        eq(groupLessons.status, 'open'),
+        ne(groupLessons.lessonType, 'friend_group')
       )
     )
     .orderBy(groupLessons.startsAt)

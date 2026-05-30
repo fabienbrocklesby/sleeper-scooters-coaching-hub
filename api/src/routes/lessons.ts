@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { and, eq, gte, sql } from 'drizzle-orm'
+import { and, eq, gte, ne, sql } from 'drizzle-orm'
 import { db } from '../db/index.js'
 import { groupLessons, coaches, bookings } from '../db/schema.js'
 
@@ -10,6 +10,7 @@ router.get('/', async (c) => {
 
   const conditions = [
     eq(groupLessons.status, 'open'),
+    ne(groupLessons.lessonType, 'friend_group'),
     gte(groupLessons.startsAt, new Date())
   ]
   if (city) conditions.push(eq(groupLessons.city, city))
