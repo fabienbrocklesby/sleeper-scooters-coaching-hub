@@ -7,7 +7,7 @@ export const users = pgTable('users', {
   id: uuid('id').defaultRandom().primaryKey(),
   email: varchar('email', { length: 255 }).notNull().unique(),
   passwordHash: varchar('password_hash', { length: 255 }).notNull(),
-  role: varchar('role', { length: 10 }).notNull(), // 'admin' | 'coach'
+  role: varchar('role', { length: 10 }).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 })
 
@@ -20,11 +20,12 @@ export const coaches = pgTable('coaches', {
   city: varchar('city', { length: 100 }).notNull(),
   instagram: varchar('instagram', { length: 100 }),
   specialties: text('specialties').array().notNull().default([]),
-  privateRateNzd: integer('private_rate_nzd').notNull().default(0), // NZD cents
-  groupRateNzd: integer('group_rate_nzd').notNull().default(0),     // NZD cents
+  privateRateNzd: integer('private_rate_nzd').notNull().default(0),
+  groupRateNzd: integer('group_rate_nzd').notNull().default(0),
   groupMaxParticipants: smallint('group_max_participants').notNull().default(8),
   bookingWindowMinDays: smallint('booking_window_min_days').notNull().default(1),
   bookingWindowMaxDays: smallint('booking_window_max_days').notNull().default(30),
+  friendGroupMinParticipants: smallint('friend_group_min_participants').notNull().default(3),
   address: text('address'),
   latitude: doublePrecision('latitude'),
   longitude: doublePrecision('longitude'),
@@ -49,14 +50,39 @@ export const coachSkateparkExclusions = pgTable('coach_skatepark_exclusions', {
 export const availabilitySlots = pgTable('availability_slots', {
   id: uuid('id').defaultRandom().primaryKey(),
   coachId: uuid('coach_id').references(() => coaches.id, { onDelete: 'cascade' }).notNull(),
-  dayOfWeek: smallint('day_of_week').notNull(), // 0=Sun, 6=Sat
+  dayOfWeek: smallint('day_of_week').notNull(),
   startTime: time('start_time').notNull(),
   endTime: time('end_time').notNull()
+})
+
+export const friendGroupRequests = pgTable('friend_group_requests', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  coachId: uuid('coach_id').references(() => coaches.id, { onDelete: 'cascade' }).notNull(),
+  skateparkId: uuid('skatepark_id').references(() => skateparks.id, { onDelete: 'set null' }),
+  preferredDate: date('preferred_date').notNull(),
+  preferredTime: time('preferred_time').notNull(),
+  shareCode: varchar('share_code', { length: 12 }).notNull().unique(),
+  status: varchar('status', { length: 20 }).notNull().default('pending'),
+  groupLessonId: uuid('group_lesson_id'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+})
+
+export const friendGroupSignups = pgTable('friend_group_signups', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  requestId: uuid('request_id').references(() => friendGroupRequests.id, { onDelete: 'cascade' }).notNull(),
+  parentName: varchar('parent_name', { length: 255 }).notNull(),
+  parentEmail: varchar('parent_email', { length: 255 }).notNull(),
+  childName: varchar('child_name', { length: 255 }).notNull(),
+  childAge: smallint('child_age'),
+  notes: text('notes'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 })
 
 export const groupLessons = pgTable('group_lessons', {
   id: uuid('id').defaultRandom().primaryKey(),
   coachId: uuid('coach_id').references(() => coaches.id).notNull(),
+  friendGroupRequestId: uuid('friend_group_request_id').references(() => friendGroupRequests.id, { onDelete: 'set null' }),
+  lessonType: varchar('lesson_type', { length: 20 }).notNull().default('regular'),
   title: varchar('title', { length: 255 }).notNull(),
   description: text('description'),
   locationName: varchar('location_name', { length: 255 }).notNull(),
@@ -64,8 +90,8 @@ export const groupLessons = pgTable('group_lessons', {
   startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
   durationMinutes: integer('duration_minutes').notNull().default(60),
   maxParticipants: integer('max_participants').notNull(),
-  priceNzd: integer('price_nzd').notNull(), // NZD cents
-  status: varchar('status', { length: 20 }).notNull().default('open'), // open|full|cancelled
+  priceNzd: integer('price_nzd').notNull(),
+  status: varchar('status', { length: 20 }).notNull().default('open'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 })
 
@@ -74,7 +100,7 @@ export const bookings = pgTable('bookings', {
   coachId: uuid('coach_id').references(() => coaches.id).notNull(),
   groupLessonId: uuid('group_lesson_id').references(() => groupLessons.id),
   skateparkId: uuid('skatepark_id').references(() => skateparks.id),
-  bookingType: varchar('booking_type', { length: 10 }).notNull(), // 'private' | 'group'
+  bookingType: varchar('booking_type', { length: 10 }).notNull(),
   parentName: varchar('parent_name', { length: 255 }).notNull(),
   parentEmail: varchar('parent_email', { length: 255 }).notNull(),
   childName: varchar('child_name', { length: 255 }).notNull(),
@@ -86,7 +112,6 @@ export const bookings = pgTable('bookings', {
   shopifyOrderId: varchar('shopify_order_id', { length: 100 }),
   shopifyOrderNumber: varchar('shopify_order_number', { length: 50 }),
   status: varchar('status', { length: 20 }).notNull().default('pending_payment'),
-  // pending_payment | confirmed | cancelled
   notes: text('notes'),
   expiresAt: timestamp('expires_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
