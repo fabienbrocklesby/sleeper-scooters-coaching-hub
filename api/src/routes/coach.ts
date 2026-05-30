@@ -195,4 +195,101 @@ router.delete('/lessons/:id', async (c) => {
   return c.json({ ok: true })
 })
 
+router.get('/friend-group-requests', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+
+  const requests = await db
+    .select({
+      id: friendGroupRequests.id,
+      coachId: friendGroupRequests.coachId,
+      skateparkId: friendGroupRequests.skateparkId,
+      skateparkName: skateparks.name,
+      preferredDate: friendGroupRequests.preferredDate,
+      preferredTime: friendGroupRequests.preferredTime,
+      shareCode: friendGroupRequests.shareCode,
+      status: friendGroupRequests.status,
+      groupLessonId: friendGroupRequests.groupLessonId,
+      createdAt: friendGroupRequests.createdAt
+    })
+    .from(friendGroupRequests)
+    .leftJoin(skateparks, eq(friendGroupRequests.skateparkId, skateparks.id))
+    .where(eq(friendGroupRequests.coachId, coach.id))
+    .orderBy(desc(friendGroupRequests.createdAt))
+
+  const withCounts = await Promise.all(requests.map(async (r) => {
+    const countResult = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(friendGroupSignups)
+      .where(eq(friendGroupSignups.requestId, r.id))
+    return { ...r, signupCount: countResult[0]?.count ?? 0, minParticipants: coach.friendGroupMinParticipants }
+  }))
+
+  return c.json(withCounts)
+})
+
+router.post('/friend-group-requests/:id/approve', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+
+  const requestId = c.req.param('id')
+  const requestRows = await db.select().from(friendGroupRequests)
+    .where(and(eq(friendGroupRequests.id, requestId), eq(friendGroupRequests.coachId, coach.id)))
+    .limit(1)
+
+  if (!requestRows[0]) return c.json({ error: 'Request not found' }, 404)
+  if (requestRows[0].status !== 'pending') return c.json({ error: 'Request is not pending' }, 400)
+
+  const req = requestRows[0]
+  let locationName = coach.city
+  if (req.skateparkId) {
+    const parkRows = await db.select({ name: skateparks.name }).from(skateparks)
+      .where(eq(skateparks.id, req.skateparkId)).limit(1)
+    if (parkRows[0]) locationName = parkRows[0].name
+  }
+
+  const startsAt = new Date(`${req.preferredDate}T${req.preferredTime}:00`)
+
+  const [lesson] = await db.insert(groupLessons).values({
+    coachId: coach.id,
+    friendGroupRequestId: req.id,
+    lessonType: 'friend_group',
+    title: 'Friend Group Session',
+    description: null,
+    locationName,
+    city: coach.city,
+    startsAt,
+    durationMinutes: 60,
+    maxParticipants: coach.groupMaxParticipants,
+    priceNzd: coach.groupRateNzd,
+    status: 'open'
+  }).returning({ id: groupLessons.id })
+
+  await db.update(friendGroupRequests)
+    .set({ status: 'approved', groupLessonId: lesson.id })
+    .where(eq(friendGroupRequests.id, requestId))
+
+  return c.json({ groupLessonId: lesson.id })
+})
+
+router.post('/friend-group-requests/:id/reject', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+
+  const requestId = c.req.param('id')
+  const requestRows = await db.select({ id: friendGroupRequests.id, status: friendGroupRequests.status })
+    .from(friendGroupRequests)
+    .where(and(eq(friendGroupRequests.id, requestId), eq(friendGroupRequests.coachId, coach.id)))
+    .limit(1)
+
+  if (!requestRows[0]) return c.json({ error: 'Request not found' }, 404)
+  if (requestRows[0].status !== 'pending') return c.json({ error: 'Request is not pending' }, 400)
+
+  await db.update(friendGroupRequests)
+    .set({ status: 'rejected' })
+    .where(eq(friendGroupRequests.id, requestId))
+
+  return c.json({ ok: true })
+})
+
 export default router
