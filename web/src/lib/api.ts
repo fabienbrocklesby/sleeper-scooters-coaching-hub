@@ -1,7 +1,7 @@
-// PUBLIC_API_BASE is used by browser; INTERNAL_API_URL by server-side SvelteKit loads
-const browserBase = typeof window !== 'undefined'
-  ? (import.meta.env.PUBLIC_API_BASE ?? '')
-  : (process.env.INTERNAL_API_URL ?? import.meta.env.PUBLIC_API_BASE ?? '')
+import { env } from '$env/dynamic/public'
+
+// env.PUBLIC_API_BASE is available on both client and server via SvelteKit's $env/dynamic/public
+const browserBase = env.PUBLIC_API_BASE ?? ''
 
 async function apiFetch<T>(
   path: string,
@@ -12,11 +12,9 @@ async function apiFetch<T>(
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string> ?? {})
   }
-  if (cookie) headers['Cookie'] = cookie
+  if (cookie) headers['Cookie'] = `session=${cookie}`
 
-  const base = typeof window !== 'undefined'
-    ? (import.meta.env.PUBLIC_API_BASE ?? '')
-    : (process.env.INTERNAL_API_URL ?? import.meta.env.PUBLIC_API_BASE ?? '')
+  const base = env.PUBLIC_API_BASE ?? ''
 
   const res = await fetch(`${base}${path}`, {
     ...options,
@@ -37,7 +35,9 @@ async function apiFetch<T>(
 export interface Coach {
   id: string; userId: string; name: string; bio: string | null
   photoUrl: string | null; city: string; instagram: string | null
-  specialties: string[]; hourlyRate: number; isActive: boolean; createdAt: string
+  specialties: string[]; isActive: boolean; createdAt: string
+  privateRateNzd: number; groupRateNzd: number; groupMaxParticipants: number
+  latitude: number | null; longitude: number | null
 }
 
 export interface GroupLesson {
