@@ -23,9 +23,10 @@ router.get('/me', async (c) => {
 router.put('/me', async (c) => {
   const coach = await getCoachForUser(c.get('userId'))
   if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
-  const { bio, photoUrl, instagram, specialties, groupMaxParticipants, bookingWindowMinDays, bookingWindowMaxDays } = await c.req.json<{
+  const { bio, photoUrl, instagram, specialties, groupMaxParticipants, bookingWindowMinDays, bookingWindowMaxDays, friendGroupMinParticipants } = await c.req.json<{
     bio?: string; photoUrl?: string; instagram?: string; specialties?: string[]
     groupMaxParticipants?: number; bookingWindowMinDays?: number; bookingWindowMaxDays?: number
+    friendGroupMinParticipants?: number
   }>()
   const maxP = groupMaxParticipants !== undefined
     ? Math.min(Math.max(1, Math.round(groupMaxParticipants)), 8)
@@ -36,6 +37,9 @@ router.put('/me', async (c) => {
   const maxDays = bookingWindowMaxDays !== undefined
     ? Math.min(Math.max(1, Math.round(bookingWindowMaxDays)), 365)
     : undefined
+  const minGroupSize = friendGroupMinParticipants !== undefined
+    ? Math.min(Math.max(1, Math.round(friendGroupMinParticipants)), 20)
+    : undefined
   await db.update(coaches)
     .set({
       bio,
@@ -44,7 +48,8 @@ router.put('/me', async (c) => {
       specialties: specialties ?? coach.specialties,
       ...(maxP !== undefined ? { groupMaxParticipants: maxP } : {}),
       ...(minDays !== undefined ? { bookingWindowMinDays: minDays } : {}),
-      ...(maxDays !== undefined ? { bookingWindowMaxDays: maxDays } : {})
+      ...(maxDays !== undefined ? { bookingWindowMaxDays: maxDays } : {}),
+      ...(minGroupSize !== undefined ? { friendGroupMinParticipants: minGroupSize } : {})
     })
     .where(eq(coaches.id, coach.id))
   return c.json({ ok: true })

@@ -165,6 +165,21 @@
       Min 1, max 30 means customers can book from tomorrow up to 30 days ahead.
     </p>
 
+    <div class="field">
+      <label class="label" for="friendGroupMinParticipants">Friend group minimum signups</label>
+      <input
+        id="friendGroupMinParticipants"
+        name="friendGroupMinParticipants"
+        type="number"
+        min="1"
+        max="20"
+        value={profile.friendGroupMinParticipants ?? 3}
+      />
+      <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 4px;">
+        How many people must sign up before you'll review the request. Default 3.
+      </p>
+    </div>
+
     <div class="form-actions">
       <button class="btn btn-primary" type="submit" disabled={loading}>
         {loading ? 'Saving...' : 'Save profile'}

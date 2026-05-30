@@ -41,7 +41,7 @@ export interface Coach {
   photoUrl: string | null; city: string; instagram: string | null
   specialties: string[]; isActive: boolean; createdAt: string
   privateRateNzd: number; groupRateNzd: number; groupMaxParticipants: number
-  bookingWindowMinDays: number; bookingWindowMaxDays: number
+  bookingWindowMinDays: number; bookingWindowMaxDays: number; friendGroupMinParticipants: number
   address?: string | null; latitude: number | null; longitude: number | null
   skateparks?: Skatepark[]
 }
