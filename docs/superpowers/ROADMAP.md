@@ -29,13 +29,13 @@ This file tracks the five planned improvement sub-projects. Each gets its own sp
   - Spec: `docs/superpowers/specs/2026-05-30-skatepark-system-design.md`
   - Plan: `docs/superpowers/plans/2026-05-30-skatepark-system.md`
 
-- [ ] **4. Friend group lesson request**
+- [x] **4. Friend group lesson request** ✅ DONE
   - Customer can request a "friend group" lesson when no group lesson exists but coach is available
   - Minimum number of signups required before it goes live (coach configures this)
   - Coach receives request, can approve → auto-creates group lesson marked as `friend_group` type
   - All participants notified on approval
-  - Spec: TBD
-  - Plan: TBD
+  - Spec: `docs/superpowers/specs/2026-05-30-friend-group-lesson-design.md`
+  - Plan: `docs/superpowers/plans/2026-05-30-friend-group-lesson.md`
 
 - [ ] **5. Email notifications**
   - Coach: booking confirmation email with a "manage bookings" link button
