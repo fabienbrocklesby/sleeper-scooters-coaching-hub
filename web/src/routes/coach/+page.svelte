@@ -181,14 +181,22 @@
                   </div>
                 {/if}
                 <div class="detail-section">
-                  <div class="detail-label">Parent</div>
-                  <div class="detail-value">{booking.parentName}</div>
-                  <div class="detail-value secondary">{booking.parentEmail}</div>
-                </div>
-                <div class="detail-section">
-                  <div class="detail-label">Child</div>
+                  <div class="detail-label">Attendee</div>
                   <div class="detail-value">{booking.childName}{booking.childAge != null ? `, age ${booking.childAge}` : ''}</div>
+                  {#if booking.parentName === booking.childName}
+                    <div class="detail-value secondary">{booking.parentEmail}</div>
+                  {/if}
                 </div>
+                {#if booking.parentName !== booking.childName}
+                  <div class="detail-section">
+                    <div class="detail-label">Guardian</div>
+                    <div class="detail-value">{booking.parentName}</div>
+                    <div class="detail-value secondary">{booking.parentEmail}</div>
+                    {#if booking.parentPhone}
+                      <div class="detail-value secondary">{booking.parentPhone}</div>
+                    {/if}
+                  </div>
+                {/if}
                 {#if booking.shopifyOrderNumber}
                   <div class="detail-section">
                     <div class="detail-label">Order</div>
@@ -259,7 +267,11 @@
                         <div class="attendee-row">
                           <div>
                             <div class="detail-value">{b.childName}{b.childAge != null ? ` (${b.childAge})` : ''}</div>
-                            <div class="detail-value secondary">{b.parentName} · {b.parentEmail}</div>
+                            {#if b.parentName !== b.childName}
+                              <div class="detail-value secondary">Guardian: {b.parentName} · {b.parentEmail}</div>
+                            {:else}
+                              <div class="detail-value secondary">{b.parentEmail}</div>
+                            {/if}
                           </div>
                           <span class="booking-status {statusClass(b.status)}">{b.status.replace('_', ' ')}</span>
                         </div>
@@ -338,7 +350,11 @@
                         <div class="attendee-row">
                           <div>
                             <div class="detail-value">{s.childName}{s.childAge != null ? ` (${s.childAge})` : ''}</div>
-                            <div class="detail-value secondary">{s.parentName} · {s.parentEmail}</div>
+                            {#if s.parentName !== s.childName}
+                              <div class="detail-value secondary">Guardian: {s.parentName} · {s.parentEmail}</div>
+                            {:else}
+                              <div class="detail-value secondary">{s.parentEmail}</div>
+                            {/if}
                             {#if s.notes}
                               <div class="detail-value secondary" style="font-style:italic;">{s.notes}</div>
                             {/if}

@@ -127,7 +127,11 @@
               <div class="attendee-card">
                 <div class="attendee-left">
                   <div class="attendee-child">{b.childName}{b.childAge != null ? ` (${b.childAge})` : ''}</div>
-                  <div class="attendee-parent">{b.parentName} · <a href="mailto:{b.parentEmail}" class="attendee-email">{b.parentEmail}</a></div>
+                  {#if b.parentName !== b.childName}
+                    <div class="attendee-parent">Guardian: {b.parentName} · <a href="mailto:{b.parentEmail}" class="attendee-email">{b.parentEmail}</a></div>
+                  {:else}
+                    <div class="attendee-parent"><a href="mailto:{b.parentEmail}" class="attendee-email">{b.parentEmail}</a></div>
+                  {/if}
                   {#if b.notes}
                     <div class="attendee-notes">{b.notes}</div>
                   {/if}
