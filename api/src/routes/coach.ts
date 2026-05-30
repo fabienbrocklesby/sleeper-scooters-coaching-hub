@@ -3,7 +3,7 @@ import { and, eq, desc, sql } from 'drizzle-orm'
 import { db } from '../db/index.js'
 import { coaches, availabilitySlots, bookings, groupLessons, skateparks, coachSkateparkExclusions, friendGroupRequests, friendGroupSignups } from '../db/schema.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
-import { sendCancellationEmail } from '../services/email.js'
+import { sendCancellationEmail, sendFriendGroupApproved } from '../services/email.js'
 import type { AppVariables } from '../lib/types.js'
 
 const router = new Hono<{ Variables: AppVariables }>()
@@ -285,6 +285,24 @@ router.post('/friend-group-requests/:id/approve', async (c) => {
   })
 
   if (!result) return c.json({ error: 'Request is not pending' }, 400)
+
+  const signups = await db.select().from(friendGroupSignups)
+    .where(eq(friendGroupSignups.requestId, requestId))
+
+  const when = startsAt.toLocaleDateString('en-NZ', {
+    weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'
+  })
+
+  await Promise.allSettled(signups.map(s => sendFriendGroupApproved({
+    parentEmail: s.parentEmail,
+    parentName: s.parentName,
+    childName: s.childName,
+    coachName: coach.name,
+    when,
+    location: locationName,
+    coachId: coach.id
+  })))
+
   return c.json({ groupLessonId: result })
 })
 
