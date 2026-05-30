@@ -248,7 +248,7 @@ router.post('/friend-group-requests/:id/approve', async (c) => {
     if (parkRows[0]) locationName = parkRows[0].name
   }
 
-  const startsAt = new Date(`${req.preferredDate}T${req.preferredTime}:00`)
+  const startsAt = new Date(`${req.preferredDate}T${req.preferredTime}:00Z`) // UTC, consistent with how lesson startsAt is stored across the app
 
   const [lesson] = await db.insert(groupLessons).values({
     coachId: coach.id,
