@@ -40,10 +40,27 @@ router.put('/coaches/:id', async (c) => {
   const id = c.req.param('id')
   const body = await c.req.json<Partial<{
     name: string; bio: string; photoUrl: string; city: string
-    instagram: string; specialties: string[]; privateRateNzd: number; groupRateNzd: number; isActive: boolean
+    instagram: string; specialties: string[]
+    privateRateNzd: number; groupRateNzd: number
+    groupMaxParticipants: number
+    isActive: boolean
     latitude: number | null; longitude: number | null
   }>>()
-  await db.update(coaches).set(body).where(eq(coaches.id, id))
+  const update: Record<string, unknown> = {}
+  if (body.name !== undefined) update.name = body.name
+  if (body.bio !== undefined) update.bio = body.bio
+  if (body.photoUrl !== undefined) update.photoUrl = body.photoUrl
+  if (body.city !== undefined) update.city = body.city
+  if (body.instagram !== undefined) update.instagram = body.instagram
+  if (body.specialties !== undefined) update.specialties = body.specialties
+  if (body.privateRateNzd !== undefined) update.privateRateNzd = body.privateRateNzd
+  if (body.groupRateNzd !== undefined) update.groupRateNzd = body.groupRateNzd
+  if (body.groupMaxParticipants !== undefined)
+    update.groupMaxParticipants = Math.min(Math.max(1, Math.round(body.groupMaxParticipants)), 8)
+  if (body.isActive !== undefined) update.isActive = body.isActive
+  if (body.latitude !== undefined) update.latitude = body.latitude
+  if (body.longitude !== undefined) update.longitude = body.longitude
+  await db.update(coaches).set(update).where(eq(coaches.id, id))
   return c.json({ ok: true })
 })
 
