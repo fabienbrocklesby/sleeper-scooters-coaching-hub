@@ -69,6 +69,23 @@ export interface Booking {
   status: string; notes: string | null; createdAt: string
 }
 
+export interface FriendGroupRequest {
+  id: string
+  coachId: string
+  coachName: string
+  city: string
+  skateparkId: string | null
+  skateparkName: string | null
+  preferredDate: string
+  preferredTime: string
+  shareCode: string
+  status: 'pending' | 'approved' | 'rejected'
+  groupLessonId: string | null
+  signupCount: number
+  minParticipants: number
+  createdAt: string
+}
+
 export interface AvailabilitySlot {
   id: string; coachId: string; dayOfWeek: number; startTime: string; endTime: string
 }
@@ -155,5 +172,36 @@ export const api = {
   setCoachSkateparkExclusions: (exclusions: { dayOfWeek: number; skateparkId: string }[], cookie: string) =>
     apiFetch<void>('/api/coach/skatepark-exclusions', {
       method: 'PUT', body: JSON.stringify({ exclusions })
+    }, cookie),
+
+  // Friend groups — public
+  createFriendGroupRequest: (data: {
+    coachId: string; skateparkId?: string; preferredDate: string; preferredTime: string
+    parentName: string; parentEmail: string; childName: string; childAge?: number; notes?: string
+  }) => apiFetch<{ id: string; shareCode: string }>('/api/friend-groups', {
+    method: 'POST', body: JSON.stringify(data)
+  }),
+
+  getFriendGroupRequest: (shareCode: string) =>
+    apiFetch<FriendGroupRequest>(`/api/friend-groups/${shareCode}`),
+
+  joinFriendGroup: (shareCode: string, data: {
+    parentName: string; parentEmail: string; childName: string; childAge?: number; notes?: string
+  }) => apiFetch<{ id: string }>(`/api/friend-groups/${shareCode}/signup`, {
+    method: 'POST', body: JSON.stringify(data)
+  }),
+
+  // Friend groups — coach
+  getMyFriendGroupRequests: (cookie: string) =>
+    apiFetch<FriendGroupRequest[]>('/api/coach/friend-group-requests', {}, cookie),
+
+  approveFriendGroupRequest: (id: string, cookie: string) =>
+    apiFetch<{ groupLessonId: string }>(`/api/coach/friend-group-requests/${id}/approve`, {
+      method: 'POST'
+    }, cookie),
+
+  rejectFriendGroupRequest: (id: string, cookie: string) =>
+    apiFetch<{ ok: boolean }>(`/api/coach/friend-group-requests/${id}/reject`, {
+      method: 'POST'
     }, cookie),
 }
