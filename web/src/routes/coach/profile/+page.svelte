@@ -27,7 +27,7 @@
   <div class="alert alert-success" style="margin-bottom: 24px;">Profile updated successfully.</div>
 {/if}
 
-<div class="form-panel">
+<div class="form-panel" style="max-width: 720px;">
   <form
     method="POST"
     use:enhance={() => {
