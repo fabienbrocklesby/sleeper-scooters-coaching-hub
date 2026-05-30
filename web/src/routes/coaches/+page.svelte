@@ -16,6 +16,9 @@
 
   function handleFilter(coaches: Coach[] | null) {
     filterResult = coaches
+    if (coaches !== null) {
+      document.getElementById('coaches-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
   }
 </script>
 
@@ -37,7 +40,7 @@
     <NZMap coaches={allCoaches} onFilter={handleFilter} />
   </div>
 
-  <div class="coaches-section">
+  <div class="coaches-section" id="coaches-grid">
     <div class="coaches-head">
       {#if filterActive}
         <h2>

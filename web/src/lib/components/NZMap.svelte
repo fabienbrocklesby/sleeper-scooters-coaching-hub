@@ -59,6 +59,12 @@
           `<strong>${coach.name}</strong><span>${coach.city}</span>`,
           { direction: 'top', offset: [0, -12], className: 'map-tooltip' }
         )
+        .on('click', (e: any) => {
+          L.DomEvent.stopPropagation(e)
+          if (clickCircle) { clickCircle.remove(); clickCircle = null }
+          isFiltered = true
+          onFilter([coach])
+        })
         .addTo(leafletMap)
     })
 
@@ -67,8 +73,8 @@
       if (clickCircle) clickCircle.remove()
       clickCircle = L.circle([lat, lng], {
         radius: FILTER_RADIUS_KM * 1000,
-        color: '#FF4D00',
-        fillColor: '#FF4D00',
+        color: '#C0392B',
+        fillColor: '#C0392B',
         fillOpacity: 0.07,
         weight: 1.5,
         dashArray: '5 5',
@@ -179,16 +185,17 @@
   :global(.coach-pin) {
     width: 14px;
     height: 14px;
-    background: #FF4D00;
+    background: #C0392B;
     border-radius: 50%;
     border: 2.5px solid #fff;
-    box-shadow: 0 0 0 3px rgba(255, 77, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.3), 0 2px 8px rgba(0, 0, 0, 0.6);
     cursor: pointer;
-    transition: transform 0.15s;
+    transition: transform 150ms var(--ease-standard), box-shadow 150ms ease;
   }
 
   :global(.coach-pin:hover) {
-    transform: scale(1.35);
+    transform: scale(1.45);
+    box-shadow: 0 0 0 5px rgba(192, 57, 43, 0.2), 0 4px 12px rgba(0, 0, 0, 0.7);
   }
 
   :global(.map-tooltip.leaflet-tooltip) {
