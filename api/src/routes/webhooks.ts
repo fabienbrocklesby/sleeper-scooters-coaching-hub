@@ -3,7 +3,7 @@ import { and, eq, sql } from 'drizzle-orm'
 import { db } from '../db/index.js'
 import { bookings, coaches, groupLessons, users } from '../db/schema.js'
 import { verifyWebhookHmac } from '../services/shopify.js'
-import { sendBookingConfirmation, sendCoachNewBooking } from '../services/email.js'
+import { sendBookingConfirmation, sendCoachNewBooking, sendAdminOrderNotification } from '../services/email.js'
 
 const router = new Hono()
 
@@ -56,6 +56,7 @@ router.post('/shopify', async (c) => {
 
   let when = ''
   let location = coachRow.coach.city
+  let priceNzd = coachRow.coach.privateRateNzd
 
   if (booking.bookingType === 'private' && booking.lessonDate && booking.startTime) {
     const d = new Date(booking.lessonDate)
@@ -73,6 +74,7 @@ router.post('/shopify', async (c) => {
       const d = new Date(lesson.startsAt)
       when = d.toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
       location = lesson.locationName
+      priceNzd = lesson.priceNzd
 
       const countResult = await db
         .select({ count: sql<number>`count(*)::int` })
@@ -84,7 +86,7 @@ router.post('/shopify', async (c) => {
     }
   }
 
-  await Promise.all([
+  await Promise.allSettled([
     sendBookingConfirmation({
       parentEmail: booking.parentEmail,
       parentName: booking.parentName,
@@ -102,6 +104,19 @@ router.post('/shopify', async (c) => {
       parentEmail: booking.parentEmail,
       when,
       notes: booking.notes
+    }),
+    sendAdminOrderNotification({
+      adminEmail: process.env.ADMIN_EMAIL!,
+      coachName: coachRow.coach.name,
+      childName: booking.childName,
+      childAge: booking.childAge,
+      parentName: booking.parentName,
+      parentEmail: booking.parentEmail,
+      bookingType: booking.bookingType,
+      when,
+      location,
+      priceNzd,
+      shopifyOrderNumber: String(order.order_number)
     })
   ])
 
