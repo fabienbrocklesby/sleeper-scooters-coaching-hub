@@ -43,7 +43,7 @@
     return `${dayStr}, ${slot} – ${endSlot}`
   }
 
-  const rateDisplay = $derived(`$${(coach.hourlyRate / 100).toFixed(0)}/hr`)
+  const rateDisplay = $derived(`$${(coach.privateRateNzd / 100).toFixed(0)}/hr`)
 </script>
 
 <svelte:head>
@@ -122,7 +122,7 @@
               bookingType="private"
               lessonDate={selectedDate}
               startTime={selectedSlot}
-              priceNzd={coach.hourlyRate}
+              priceNzd={coach.privateRateNzd}
               coachName={coach.name}
               whenDisplay={formatSlotDisplay(selectedDate, selectedSlot)}
             />

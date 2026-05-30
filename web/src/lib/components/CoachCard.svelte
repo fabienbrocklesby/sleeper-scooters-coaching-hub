@@ -6,7 +6,7 @@
   }
   let { coach }: Props = $props()
 
-  const rateDisplay = $derived(`$${(coach.hourlyRate / 100).toFixed(0)}/hr`)
+  const rateDisplay = $derived(`$${(coach.privateRateNzd / 100).toFixed(0)}/hr`)
 </script>
 
 <a href="/coaches/{coach.id}" class="coach-card">

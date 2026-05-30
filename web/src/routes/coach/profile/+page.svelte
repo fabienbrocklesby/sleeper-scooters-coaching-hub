@@ -10,13 +10,6 @@
   // Initialise form values from loaded profile
   let profile: Coach = data.profile
 
-  // hourlyRate comes in as cents — display as dollars
-  let hourlyRateDisplay = $derived(
-    form?.hourlyRate != null
-      ? form.hourlyRate
-      : (profile.hourlyRate / 100).toFixed(2)
-  )
-
   let specialtiesDisplay = $derived(
     form?.specialties != null
       ? form.specialties
@@ -119,22 +112,6 @@
     </div>
 
     <div class="field">
-      <label class="label" for="hourlyRate">Hourly rate (NZD $)</label>
-      <input
-        id="hourlyRate"
-        name="hourlyRate"
-        type="number"
-        min="0"
-        step="0.01"
-        placeholder="e.g. 60.00"
-        value={hourlyRateDisplay}
-      />
-      <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 4px;">
-        Enter rate in dollars. E.g. enter 60 for $60.00/hr NZD.
-      </p>
-    </div>
-
-    <div class="field">
       <label class="toggle-label">
         <input
           id="isActive"
@@ -145,6 +122,21 @@
         />
         <span>Active — visible to parents booking sessions</span>
       </label>
+    </div>
+
+    <div class="field">
+      <label class="label" for="groupMaxParticipants">Group lesson max participants</label>
+      <input
+        id="groupMaxParticipants"
+        name="groupMaxParticipants"
+        type="number"
+        min="1"
+        max="8"
+        value={form?.groupMaxParticipants ?? profile.groupMaxParticipants}
+      />
+      <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 4px;">
+        Maximum 8 participants per group session.
+      </p>
     </div>
 
     <div class="form-actions">
