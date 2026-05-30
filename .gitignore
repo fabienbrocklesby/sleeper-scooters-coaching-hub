@@ -3,3 +3,7 @@ dist/
 .env
 *.env.local
 docs/superpowers/
+.superpowers/
+web/.svelte-kit/
+web/build/
+web/static/logo_light.svg
