@@ -10,6 +10,7 @@ import bookingsRoutes from './routes/bookings.js'
 import webhooksRoutes from './routes/webhooks.js'
 import coachRoutes from './routes/coach.js'
 import adminRoutes from './routes/admin.js'
+import friendGroupsRoutes from './routes/friend-groups.js'
 import { startCleanupJob } from './lib/cleanup.js'
 
 const isDev = process.env.NODE_ENV !== 'production'
@@ -46,6 +47,7 @@ app.route('/api/bookings', bookingsRoutes)
 app.route('/api/webhooks', webhooksRoutes)
 app.route('/api/coach', coachRoutes)
 app.route('/api/admin', adminRoutes)
+app.route('/api/friend-groups', friendGroupsRoutes)
 
 startCleanupJob()
 
