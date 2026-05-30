@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { eq, and } from 'drizzle-orm'
 import { getTableColumns } from 'drizzle-orm'
 import { db } from '../db/index.js'
-import { coaches, groupLessons, coachSkateparks, skateparks } from '../db/schema.js'
+import { coaches, groupLessons, skateparks } from '../db/schema.js'
 
 // Exclude address from all public responses
 const { address: _addr, ...publicCoachColumns } = getTableColumns(coaches)
@@ -47,10 +47,10 @@ router.get('/:id', async (c) => {
     .orderBy(groupLessons.startsAt)
 
   const coachParks = await db
-    .select({ id: skateparks.id, name: skateparks.name, city: skateparks.city })
-    .from(coachSkateparks)
-    .innerJoin(skateparks, eq(coachSkateparks.skateparkId, skateparks.id))
-    .where(eq(coachSkateparks.coachId, id))
+    .select({ id: skateparks.id, name: skateparks.name })
+    .from(skateparks)
+    .where(eq(skateparks.coachId, id))
+    .orderBy(skateparks.name)
 
   return c.json({ ...coachRows[0], groupLessons: upcomingLessons, skateparks: coachParks })
 })

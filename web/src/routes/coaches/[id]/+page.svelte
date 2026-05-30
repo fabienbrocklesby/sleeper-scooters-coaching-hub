@@ -120,6 +120,7 @@
           {/each}
         </div>
       {/if}
+
     </div>
   </div>
 
@@ -159,7 +160,6 @@
                   onclick={() => { selectedPark = park; showParkPicker = false; showBookingForm = true }}
                 >
                   <span class="park-option-name">{park.name}</span>
-                  <span class="park-option-city">{park.city}</span>
                 </button>
               {/each}
             </div>
@@ -298,7 +298,6 @@
   }
   .park-option:hover { border-color: var(--color-accent); background: var(--color-surface-2); }
   .park-option-name { font-weight: 600; font-size: var(--text-sm); color: var(--color-text); }
-  .park-option-city { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 2px; }
 
   .lessons-list { display: flex; flex-direction: column; gap: 12px; }
 

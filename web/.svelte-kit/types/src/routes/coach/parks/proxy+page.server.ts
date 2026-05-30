@@ -10,14 +10,28 @@ export const load = async ({ locals, cookies }: Parameters<PageServerLoad>[0]) =
 }
 
 export const actions = {
-  setParks: async ({ request, cookies, locals }: import('./$types').RequestEvent) => {
+  addPark: async ({ request, cookies, locals }: import('./$types').RequestEvent) => {
     if (!locals.user || locals.user.role !== 'coach') redirect(302, '/login')
     const cookie = cookies.get('session') ?? ''
     const data = await request.formData()
-    const parkIds = data.getAll('parkIds') as string[]
+    const name = (data.get('name') as string)?.trim()
+    if (!name) return fail(400, { error: 'Park name is required.' })
     try {
-      await api.setCoachSkateparks(parkIds, cookie)
-      return { success: 'Parks saved.' }
+      await api.createCoachSkatepark(name, cookie)
+      return { success: 'Park added.' }
+    } catch (e) {
+      return fail(500, { error: String(e) })
+    }
+  },
+  deletePark: async ({ request, cookies, locals }: import('./$types').RequestEvent) => {
+    if (!locals.user || locals.user.role !== 'coach') redirect(302, '/login')
+    const cookie = cookies.get('session') ?? ''
+    const data = await request.formData()
+    const id = data.get('id') as string
+    if (!id) return fail(400, { error: 'ID required.' })
+    try {
+      await api.deleteCoachSkatepark(id, cookie)
+      return { success: 'Park removed.' }
     } catch (e) {
       return fail(500, { error: String(e) })
     }

@@ -7,19 +7,9 @@
 
   const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-  let selectedParkIds = $state(new Set<string>(data.coachParkIds))
   let exclusionSet = $state(
     new Set<string>(data.exclusions.map((e: { dayOfWeek: number; skateparkId: string }) => `${e.dayOfWeek}:${e.skateparkId}`))
   )
-
-  let myParks = $derived(data.allParks.filter((p: Skatepark) => selectedParkIds.has(p.id)))
-
-  function togglePark(id: string) {
-    const next = new Set(selectedParkIds)
-    if (next.has(id)) next.delete(id)
-    else next.add(id)
-    selectedParkIds = next
-  }
 
   function toggleExclusion(dow: number, parkId: string) {
     const key = `${dow}:${parkId}`
@@ -32,7 +22,7 @@
 
 <div class="page-header">
   <h1>My Parks</h1>
-  <p>Select which skateparks you operate at and set your weekly schedule.</p>
+  <p>List the skateparks local to you, then set which days you're at each one.</p>
 </div>
 
 {#if form?.error}
@@ -43,34 +33,35 @@
 {/if}
 
 <div class="form-panel" style="margin-bottom: 24px;">
-  <h2 style="font-size: var(--text-base); font-weight: 700; margin-bottom: 16px;">Parks I operate at</h2>
-  <form method="POST" action="?/setParks" use:enhance>
-    {#each data.allParks as park (park.id)}
-      <label class="check-row">
-        <input
-          type="checkbox"
-          name="parkIds"
-          value={park.id}
-          checked={selectedParkIds.has(park.id)}
-          onchange={() => togglePark(park.id)}
-          style="width: auto;"
-        />
-        <span>{park.name} <span style="color: var(--color-text-muted); font-size: var(--text-sm);">— {park.city}</span></span>
-      </label>
-    {:else}
-      <p style="color: var(--color-text-muted); font-size: var(--text-sm);">No skateparks set up yet. Ask an admin to add parks.</p>
-    {/each}
-    {#if data.allParks.length > 0}
-      <button class="btn btn-primary" type="submit" style="margin-top: 16px;">Save parks</button>
-    {/if}
+  <h2 style="font-size: var(--text-base); font-weight: 700; margin-bottom: 16px;">My skateparks</h2>
+
+  {#if data.parks.length > 0}
+    <div class="park-list">
+      {#each data.parks as park (park.id)}
+        <div class="park-row">
+          <span class="park-row-name">{park.name}</span>
+          <form method="POST" action="?/deletePark" use:enhance style="display:inline;">
+            <input type="hidden" name="id" value={park.id} />
+            <button class="btn btn-ghost delete-btn" type="submit">Remove</button>
+          </form>
+        </div>
+      {/each}
+    </div>
+  {:else}
+    <p style="color: var(--color-text-muted); font-size: var(--text-sm); margin-bottom: 16px;">No parks added yet.</p>
+  {/if}
+
+  <form method="POST" action="?/addPark" use:enhance class="add-form">
+    <input name="name" type="text" placeholder="Park name, e.g. Riverside Skatepark" required />
+    <button class="btn btn-primary" type="submit">Add park</button>
   </form>
 </div>
 
-{#if myParks.length > 1}
+{#if data.parks.length > 1}
   <div class="form-panel">
     <h2 style="font-size: var(--text-base); font-weight: 700; margin-bottom: 4px;">Day exceptions</h2>
     <p style="font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: 16px;">
-      Check a cell to mark that you are NOT at that park on that day.
+      Tick a cell to mark that you are NOT at that park on that day.
     </p>
     <form method="POST" action="?/setExclusions" use:enhance>
       <div style="overflow-x: auto;">
@@ -84,7 +75,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each myParks as park (park.id)}
+            {#each data.parks as park (park.id)}
               <tr>
                 <td class="park-name">{park.name}</td>
                 {#each [0,1,2,3,4,5,6] as dow}
@@ -110,16 +101,34 @@
 {/if}
 
 <style>
-  .check-row {
+  .park-list { margin-bottom: 16px; }
+
+  .park-row {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 0;
-    cursor: pointer;
-    font-size: var(--text-sm);
+    justify-content: space-between;
+    padding: 10px 0;
     border-bottom: 1px solid var(--color-border);
+    font-size: var(--text-sm);
   }
-  .check-row:last-of-type { border-bottom: none; }
+  .park-row:last-child { border-bottom: none; }
+  .park-row-name { font-weight: 500; }
+
+  .delete-btn {
+    padding: 4px 12px;
+    font-size: var(--text-xs);
+    color: var(--color-danger);
+  }
+
+  .add-form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .add-form input {
+    flex: 1;
+  }
 
   .exc-table { border-collapse: collapse; min-width: 480px; width: 100%; }
   .exc-table th, .exc-table td { padding: 8px 12px; text-align: center; font-size: var(--text-sm); }

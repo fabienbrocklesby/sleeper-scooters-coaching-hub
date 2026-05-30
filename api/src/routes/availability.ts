@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { and, eq } from 'drizzle-orm'
 import { db } from '../db/index.js'
-import { availabilitySlots, bookings, coachSkateparks, coachSkateparkExclusions, skateparks } from '../db/schema.js'
+import { availabilitySlots, bookings, coachSkateparkExclusions, skateparks } from '../db/schema.js'
 import { computeAvailableSlots } from '../lib/slots.js'
 
 const router = new Hono()
@@ -27,10 +27,10 @@ router.get('/:id/slots', async (c) => {
     db.select({ lessonDate: bookings.lessonDate, startTime: bookings.startTime })
       .from(bookings)
       .where(and(eq(bookings.coachId, coachId), eq(bookings.bookingType, 'private'))),
-    db.select({ id: skateparks.id, name: skateparks.name, city: skateparks.city })
-      .from(coachSkateparks)
-      .innerJoin(skateparks, eq(coachSkateparks.skateparkId, skateparks.id))
-      .where(eq(coachSkateparks.coachId, coachId)),
+    db.select({ id: skateparks.id, name: skateparks.name })
+      .from(skateparks)
+      .where(eq(skateparks.coachId, coachId))
+      .orderBy(skateparks.name),
     db.select({ dayOfWeek: coachSkateparkExclusions.dayOfWeek, skateparkId: coachSkateparkExclusions.skateparkId })
       .from(coachSkateparkExclusions)
       .where(eq(coachSkateparkExclusions.coachId, coachId))

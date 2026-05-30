@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { and, eq, desc } from 'drizzle-orm'
 import { db } from '../db/index.js'
-import { coaches, availabilitySlots, bookings, groupLessons, skateparks, coachSkateparks, coachSkateparkExclusions } from '../db/schema.js'
+import { coaches, availabilitySlots, bookings, groupLessons, skateparks, coachSkateparkExclusions } from '../db/schema.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
 import { sendCancellationEmail } from '../services/email.js'
 import type { AppVariables } from '../lib/types.js'
@@ -53,28 +53,30 @@ router.put('/me', async (c) => {
 router.get('/skateparks', async (c) => {
   const coach = await getCoachForUser(c.get('userId'))
   if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
-  const [allParks, myLinks, myExclusions] = await Promise.all([
-    db.select().from(skateparks).orderBy(skateparks.city, skateparks.name),
-    db.select().from(coachSkateparks).where(eq(coachSkateparks.coachId, coach.id)),
-    db.select().from(coachSkateparkExclusions).where(eq(coachSkateparkExclusions.coachId, coach.id))
+  const [parks, exclusions] = await Promise.all([
+    db.select().from(skateparks).where(eq(skateparks.coachId, coach.id)).orderBy(skateparks.name),
+    db.select({ dayOfWeek: coachSkateparkExclusions.dayOfWeek, skateparkId: coachSkateparkExclusions.skateparkId })
+      .from(coachSkateparkExclusions).where(eq(coachSkateparkExclusions.coachId, coach.id))
   ])
-  return c.json({
-    allParks,
-    coachParkIds: myLinks.map(l => l.skateparkId),
-    exclusions: myExclusions.map(e => ({ dayOfWeek: e.dayOfWeek, skateparkId: e.skateparkId }))
-  })
+  return c.json({ parks, exclusions })
 })
 
-router.put('/skateparks', async (c) => {
+router.post('/skateparks', async (c) => {
   const coach = await getCoachForUser(c.get('userId'))
   if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
-  const body = await c.req.json<{ parkIds: string[] }>()
-  await db.delete(coachSkateparks).where(eq(coachSkateparks.coachId, coach.id))
-  if (body.parkIds.length > 0) {
-    await db.insert(coachSkateparks).values(
-      body.parkIds.map(skateparkId => ({ coachId: coach.id, skateparkId }))
-    )
-  }
+  const body = await c.req.json<{ name: string }>()
+  if (!body.name?.trim()) return c.json({ error: 'name is required' }, 400)
+  const [park] = await db.insert(skateparks).values({ coachId: coach.id, name: body.name.trim() }).returning()
+  return c.json(park, 201)
+})
+
+router.delete('/skateparks/:id', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+  const parkId = c.req.param('id')
+  const rows = await db.select().from(skateparks).where(and(eq(skateparks.id, parkId), eq(skateparks.coachId, coach.id))).limit(1)
+  if (!rows[0]) return c.json({ error: 'Park not found' }, 404)
+  await db.delete(skateparks).where(eq(skateparks.id, parkId))
   return c.json({ ok: true })
 })
 

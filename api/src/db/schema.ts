@@ -34,16 +34,10 @@ export const coaches = pgTable('coaches', {
 
 export const skateparks = pgTable('skateparks', {
   id: uuid('id').defaultRandom().primaryKey(),
+  coachId: uuid('coach_id').references(() => coaches.id, { onDelete: 'cascade' }).notNull(),
   name: varchar('name', { length: 255 }).notNull(),
-  city: varchar('city', { length: 100 }).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 })
-
-export const coachSkateparks = pgTable('coach_skateparks', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  coachId: uuid('coach_id').references(() => coaches.id, { onDelete: 'cascade' }).notNull(),
-  skateparkId: uuid('skatepark_id').references(() => skateparks.id, { onDelete: 'cascade' }).notNull(),
-}, (t) => [unique().on(t.coachId, t.skateparkId)])
 
 export const coachSkateparkExclusions = pgTable('coach_skatepark_exclusions', {
   id: uuid('id').defaultRandom().primaryKey(),

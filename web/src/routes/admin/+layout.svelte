@@ -19,7 +19,6 @@
       <a href="/admin" class:active={$page.url.pathname === '/admin'}>Bookings</a>
       <a href="/admin/coaches" class:active={$page.url.pathname.startsWith('/admin/coaches')}>Coaches</a>
       <a href="/admin/lessons" class:active={$page.url.pathname.startsWith('/admin/lessons')}>Group Lessons</a>
-      <a href="/admin/skateparks" class:active={$page.url.pathname.startsWith('/admin/skateparks')}>Skateparks</a>
     </nav>
     <button class="btn btn-ghost logout-btn" onclick={logout}>Sign out</button>
   </aside>
