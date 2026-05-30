@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { PageData, ActionData } from './$types'
-  import type { Coach } from '$lib/api.js'
   import { enhance } from '$app/forms'
-  import { invalidateAll } from '$app/navigation'
 
   let { data, form }: { data: PageData; form: ActionData } = $props()
 
@@ -11,8 +9,48 @@
   $effect(() => {
     if (form?.success) {
       showAddForm = false
+      // Reset autocomplete when form closes
+      addressQuery = ''
+      suggestions = []
+      pinLat = null
+      pinLng = null
     }
   })
+
+  // Address autocomplete for the create form
+  let addressQuery = $state('')
+  let suggestions = $state<Array<{ lat: string; lon: string; display_name: string }>>([])
+  let pinLat = $state<number | null>(null)
+  let pinLng = $state<number | null>(null)
+  let searching = $state(false)
+  let debounce: ReturnType<typeof setTimeout>
+
+  function onAddressInput(e: Event) {
+    addressQuery = (e.target as HTMLInputElement).value
+    clearTimeout(debounce)
+    if (addressQuery.length < 3) { suggestions = []; return }
+    debounce = setTimeout(async () => {
+      searching = true
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(addressQuery)}&format=json&limit=5&countrycodes=nz`
+        )
+        suggestions = await res.json()
+      } catch { suggestions = [] }
+      searching = false
+    }, 400)
+  }
+
+  function selectSuggestion(s: { lat: string; lon: string; display_name: string }) {
+    addressQuery = s.display_name
+    pinLat = parseFloat(s.lat)
+    pinLng = parseFloat(s.lon)
+    suggestions = []
+  }
+
+  function hideSuggestions() {
+    setTimeout(() => { suggestions = [] }, 150)
+  }
 </script>
 
 <div class="page-header">
@@ -59,7 +97,7 @@
         </tr>
       {:else}
         <tr>
-          <td colspan="5" style="text-align:center; color: var(--color-text-muted);">No coaches yet.</td>
+          <td colspan="6" style="text-align:center; color: var(--color-text-muted);">No coaches yet.</td>
         </tr>
       {/each}
     </tbody>
@@ -118,13 +156,42 @@
         <label class="label" for="specialties">Specialties (comma-separated)</label>
         <input id="specialties" name="specialties" type="text" placeholder="e.g. Beginner, Tricks, Competition" />
       </div>
+
       <div class="field">
-        <label class="label" for="address">Address for map pin (optional)</label>
-        <input id="address" name="address" type="text" placeholder="e.g. 40 Halifax St, Nelson, New Zealand" />
-        <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 4px;">
-          Used to place the coach pin on the map. Not shown publicly.
-        </p>
+        <label class="label" for="address-new">Map pin location (optional)</label>
+        <div class="autocomplete-wrap">
+          <input
+            id="address-new"
+            type="text"
+            value={addressQuery}
+            oninput={onAddressInput}
+            onblur={hideSuggestions}
+            placeholder="Search NZ address, e.g. 40 Halifax St Nelson"
+            autocomplete="off"
+          />
+          {#if searching}
+            <div class="dropdown-status">Searching...</div>
+          {:else if suggestions.length > 0}
+            <ul class="suggestions">
+              {#each suggestions as s}
+                <li>
+                  <button type="button" onclick={() => selectSuggestion(s)}>
+                    {s.display_name}
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
+        {#if pinLat !== null}
+          <p class="hint success">✓ Pin confirmed — not shown publicly</p>
+        {:else}
+          <p class="hint">Search and select to place a map pin. Not shown publicly.</p>
+        {/if}
+        <input type="hidden" name="latitude" value={pinLat ?? ''} />
+        <input type="hidden" name="longitude" value={pinLng ?? ''} />
       </div>
+
       <div class="field" style="display:flex; align-items:center; gap:10px;">
         <input id="isActive" name="isActive" type="checkbox" style="width:auto;" />
         <label for="isActive" style="margin:0; font-size: var(--text-sm); color: var(--color-text-muted);">Active</label>
@@ -133,3 +200,74 @@
     </form>
   </div>
 {/if}
+
+<style>
+  .autocomplete-wrap {
+    position: relative;
+  }
+
+  .suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 220px;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .suggestions li button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    background: none;
+    cursor: pointer;
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+    font-family: var(--font);
+    line-height: 1.4;
+  }
+
+  .suggestions li:last-child button {
+    border-bottom: none;
+  }
+
+  .suggestions li button:hover {
+    background: var(--color-surface-2);
+    color: var(--color-accent);
+  }
+
+  .dropdown-status {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 8px 12px;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: none;
+  }
+
+  .hint {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin-top: 4px;
+  }
+
+  .hint.success {
+    color: var(--color-success);
+  }
+</style>

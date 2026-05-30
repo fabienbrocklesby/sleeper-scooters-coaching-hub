@@ -127,7 +127,7 @@ export const api = {
     apiFetch<Coach>('/api/admin/coaches', {
       method: 'POST', body: JSON.stringify(data)
     }, cookie),
-  adminUpdateCoach: (id: string, data: Partial<Coach> | Record<string, unknown>, cookie: string) =>
+  adminUpdateCoach: (id: string, data: Partial<Coach>, cookie: string) =>
     apiFetch<void>(`/api/admin/coaches/${id}`, {
       method: 'PUT', body: JSON.stringify(data)
     }, cookie),

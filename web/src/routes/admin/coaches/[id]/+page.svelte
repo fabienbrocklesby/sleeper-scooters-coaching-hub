@@ -3,8 +3,43 @@
   import { enhance } from '$app/forms'
 
   let { data, form }: { data: PageData; form: ActionData } = $props()
-
   let coach = $derived(data.coach)
+
+  let addressQuery = $state('')
+  let suggestions = $state<Array<{ lat: string; lon: string; display_name: string }>>([])
+  let pinLat = $state<number | null>(data.coach.latitude)
+  let pinLng = $state<number | null>(data.coach.longitude)
+  let pinChanged = $state(false)
+  let searching = $state(false)
+  let debounce: ReturnType<typeof setTimeout>
+
+  function onAddressInput(e: Event) {
+    addressQuery = (e.target as HTMLInputElement).value
+    clearTimeout(debounce)
+    if (addressQuery.length < 3) { suggestions = []; return }
+    debounce = setTimeout(async () => {
+      searching = true
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(addressQuery)}&format=json&limit=5&countrycodes=nz`
+        )
+        suggestions = await res.json()
+      } catch { suggestions = [] }
+      searching = false
+    }, 400)
+  }
+
+  function selectSuggestion(s: { lat: string; lon: string; display_name: string }) {
+    addressQuery = s.display_name
+    pinLat = parseFloat(s.lat)
+    pinLng = parseFloat(s.lon)
+    pinChanged = true
+    suggestions = []
+  }
+
+  function hideSuggestions() {
+    setTimeout(() => { suggestions = [] }, 150)
+  }
 </script>
 
 <div class="page-header">
@@ -56,23 +91,44 @@
         />
       </div>
     </div>
+
     <div class="field">
-      <label class="label" for="address">Update map pin address (optional)</label>
-      <input
-        id="address"
-        name="address"
-        type="text"
-        placeholder="e.g. 40 Halifax St, Nelson, New Zealand"
-      />
-      <p style="font-size:var(--text-xs); color:var(--color-text-muted); margin-top: 4px;">
-        {#if coach.latitude && coach.longitude}
-          Map pin set ({coach.latitude.toFixed(4)}, {coach.longitude.toFixed(4)}). Enter a new address to move it.
-        {:else}
-          No map pin yet. Enter an address to place one.
+      <label class="label" for="address">Map pin location</label>
+      <div class="autocomplete-wrap">
+        <input
+          id="address"
+          type="text"
+          value={addressQuery}
+          oninput={onAddressInput}
+          onblur={hideSuggestions}
+          placeholder="Search NZ address, e.g. 40 Halifax St Nelson"
+          autocomplete="off"
+        />
+        {#if searching}
+          <div class="dropdown-status">Searching...</div>
+        {:else if suggestions.length > 0}
+          <ul class="suggestions">
+            {#each suggestions as s}
+              <li>
+                <button type="button" onclick={() => selectSuggestion(s)}>
+                  {s.display_name}
+                </button>
+              </li>
+            {/each}
+          </ul>
         {/if}
-        Not shown publicly.
-      </p>
+      </div>
+      {#if pinChanged && pinLat !== null}
+        <p class="hint success">✓ Pin updated — not shown publicly</p>
+      {:else if pinLat !== null}
+        <p class="hint">Pin set at {pinLat.toFixed(3)}, {pinLng?.toFixed(3)}. Search above to move it.</p>
+      {:else}
+        <p class="hint">No pin set. Search to add one. Not shown publicly.</p>
+      {/if}
+      <input type="hidden" name="latitude" value={pinLat ?? ''} />
+      <input type="hidden" name="longitude" value={pinLng ?? ''} />
     </div>
+
     <div class="field">
       <label class="label" for="bio">Bio</label>
       <textarea id="bio" name="bio" rows="4">{coach.bio ?? ''}</textarea>
@@ -108,3 +164,74 @@
     <button class="btn btn-primary" type="submit">Save Changes</button>
   </form>
 </div>
+
+<style>
+  .autocomplete-wrap {
+    position: relative;
+  }
+
+  .suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 220px;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .suggestions li button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    background: none;
+    cursor: pointer;
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+    font-family: var(--font);
+    line-height: 1.4;
+  }
+
+  .suggestions li:last-child button {
+    border-bottom: none;
+  }
+
+  .suggestions li button:hover {
+    background: var(--color-surface-2);
+    color: var(--color-accent);
+  }
+
+  .dropdown-status {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 8px 12px;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: none;
+  }
+
+  .hint {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin-top: 4px;
+  }
+
+  .hint.success {
+    color: var(--color-success);
+  }
+</style>
