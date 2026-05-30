@@ -24,6 +24,9 @@
 		"src/routes/admin/+layout.server.ts"
 	],
 	"/book/confirm": [],
+	"/coaches": [
+		"src/routes/coaches/+page.server.ts"
+	],
 	"/coaches/[id]": [
 		"src/routes/coaches/[id]/+page.server.ts"
 	],
@@ -52,7 +55,14 @@
 		"src/routes/coach/profile/+page.server.ts",
 		"src/routes/coach/+layout.server.ts"
 	],
+	"/coach/requests": [
+		"src/routes/coach/requests/+page.server.ts",
+		"src/routes/coach/+layout.server.ts"
+	],
 	"/login": [
 		"src/routes/login/+page.server.ts"
+	],
+	"/request/[shareCode]": [
+		"src/routes/request/[shareCode]/+page.server.ts"
 	]
 }

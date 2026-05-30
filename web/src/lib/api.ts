@@ -86,6 +86,16 @@ export interface FriendGroupRequest {
   createdAt: string
 }
 
+export interface FriendGroupSignup {
+  id: string
+  parentName: string
+  parentEmail: string
+  childName: string
+  childAge: number | null
+  notes: string | null
+  createdAt: string
+}
+
 export interface AvailabilitySlot {
   id: string; coachId: string; dayOfWeek: number; startTime: string; endTime: string
 }
@@ -204,4 +214,7 @@ export const api = {
     apiFetch<{ ok: boolean }>(`/api/coach/friend-group-requests/${id}/reject`, {
       method: 'POST'
     }, cookie),
+
+  getFriendGroupSignups: (id: string) =>
+    apiFetch<FriendGroupSignup[]>(`/api/coach/friend-group-requests/${id}/signups`),
 }

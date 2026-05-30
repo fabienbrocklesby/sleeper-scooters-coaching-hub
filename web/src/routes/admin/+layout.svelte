@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte'
   import { page } from '$app/stores'
   import { api } from '$lib/api.js'
+  import { fade } from 'svelte/transition'
 
   let { children }: { children: Snippet } = $props()
 
@@ -38,7 +39,11 @@
   </header>
 
   <main class="dash-main">
-    {@render children()}
+    {#key path}
+      <div in:fade={{ duration: 180 }}>
+        {@render children()}
+      </div>
+    {/key}
   </main>
 
   <!-- Mobile bottom tabs -->

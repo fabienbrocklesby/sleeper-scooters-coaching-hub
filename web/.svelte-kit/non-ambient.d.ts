@@ -29,13 +29,14 @@ declare module "$app/types" {
 	type MatcherParam<M> = M extends (param : string) => param is (infer U extends string) ? U : string;
 
 	export interface AppTypes {
-		RouteId(): "/" | "/admin" | "/admin/coaches" | "/admin/coaches/[id]" | "/admin/lessons" | "/admin/skateparks" | "/api" | "/book" | "/book/confirm" | "/coaches" | "/coaches/[id]" | "/coach" | "/coach/availability" | "/coach/lessons" | "/coach/lessons/new" | "/coach/parks" | "/coach/profile" | "/login";
+		RouteId(): "/" | "/admin" | "/admin/coaches" | "/admin/coaches/[id]" | "/admin/lessons" | "/admin/skateparks" | "/api" | "/book" | "/book/confirm" | "/coaches" | "/coaches/[id]" | "/coach" | "/coach/availability" | "/coach/lessons" | "/coach/lessons/new" | "/coach/parks" | "/coach/profile" | "/coach/requests" | "/login" | "/request" | "/request/[shareCode]";
 		RouteParams(): {
 			"/admin/coaches/[id]": { id: string };
-			"/coaches/[id]": { id: string }
+			"/coaches/[id]": { id: string };
+			"/request/[shareCode]": { shareCode: string }
 		};
 		LayoutParams(): {
-			"/": { id?: string | undefined };
+			"/": { id?: string | undefined; shareCode?: string | undefined };
 			"/admin": { id?: string | undefined };
 			"/admin/coaches": { id?: string | undefined };
 			"/admin/coaches/[id]": { id: string };
@@ -52,10 +53,13 @@ declare module "$app/types" {
 			"/coach/lessons/new": Record<string, never>;
 			"/coach/parks": Record<string, never>;
 			"/coach/profile": Record<string, never>;
-			"/login": Record<string, never>
+			"/coach/requests": Record<string, never>;
+			"/login": Record<string, never>;
+			"/request": { shareCode?: string | undefined };
+			"/request/[shareCode]": { shareCode: string }
 		};
-		Pathname(): "/" | "/admin" | "/admin/coaches" | `/admin/coaches/${string}` & {} | "/admin/lessons" | "/admin/skateparks" | "/book/confirm" | `/coaches/${string}` & {} | "/coach" | "/coach/availability" | "/coach/lessons" | "/coach/lessons/new" | "/coach/parks" | "/coach/profile" | "/login";
+		Pathname(): "/" | "/admin" | "/admin/coaches" | `/admin/coaches/${string}` & {} | "/admin/lessons" | "/admin/skateparks" | "/book/confirm" | "/coaches" | `/coaches/${string}` & {} | "/coach" | "/coach/availability" | "/coach/lessons" | "/coach/lessons/new" | "/coach/parks" | "/coach/profile" | "/coach/requests" | "/login" | `/request/${string}` & {};
 		ResolvedPathname(): `${"" | `/${string}`}${ReturnType<AppTypes['Pathname']>}`;
-		Asset(): "/favicon.png" | string & {};
+		Asset(): "/favicon.png" | "/logo_dark.svg" | "/logo_light.svg" | "/manifest.json" | string & {};
 	}
 }

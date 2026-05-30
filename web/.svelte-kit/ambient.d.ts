@@ -75,7 +75,6 @@ declare module '$env/static/private' {
 	export const PATH: string;
 	export const npm_package_json: string;
 	export const GHOSTTY_SHELL_FEATURES: string;
-	export const LaunchInstanceID: string;
 	export const npm_config_userconfig: string;
 	export const npm_config_init_module: string;
 	export const __CFBundleIdentifier: string;
@@ -96,6 +95,7 @@ declare module '$env/static/private' {
 	export const __MISE_ORIG_PATH: string;
 	export const GOROOT: string;
 	export const CLAUDE_CODE_EXECPATH: string;
+	export const TMPPREFIX: string;
 	export const HOMEBREW_PREFIX: string;
 	export const MISE_SHELL: string;
 	export const npm_config_cache: string;
@@ -104,6 +104,7 @@ declare module '$env/static/private' {
 	export const STARSHIP_SESSION_KEY: string;
 	export const npm_lifecycle_script: string;
 	export const XDG_DATA_DIRS: string;
+	export const CLAUDE_CODE_TMPDIR: string;
 	export const GHOSTTY_BIN_DIR: string;
 	export const COREPACK_ENABLE_AUTO_PIN: string;
 	export const npm_config_user_agent: string;
@@ -112,7 +113,6 @@ declare module '$env/static/private' {
 	export const __MISE_SESSION: string;
 	export const CLAUDE_CODE_SESSION_ID: string;
 	export const OSLogRateLimit: string;
-	export const SECURITYSESSIONID: string;
 	export const CLAUDECODE: string;
 	export const __MISE_ZSH_PRECMD_RUN: string;
 	export const npm_node_execpath: string;
@@ -242,7 +242,6 @@ declare module '$env/dynamic/private' {
 		PATH: string;
 		npm_package_json: string;
 		GHOSTTY_SHELL_FEATURES: string;
-		LaunchInstanceID: string;
 		npm_config_userconfig: string;
 		npm_config_init_module: string;
 		__CFBundleIdentifier: string;
@@ -263,6 +262,7 @@ declare module '$env/dynamic/private' {
 		__MISE_ORIG_PATH: string;
 		GOROOT: string;
 		CLAUDE_CODE_EXECPATH: string;
+		TMPPREFIX: string;
 		HOMEBREW_PREFIX: string;
 		MISE_SHELL: string;
 		npm_config_cache: string;
@@ -271,6 +271,7 @@ declare module '$env/dynamic/private' {
 		STARSHIP_SESSION_KEY: string;
 		npm_lifecycle_script: string;
 		XDG_DATA_DIRS: string;
+		CLAUDE_CODE_TMPDIR: string;
 		GHOSTTY_BIN_DIR: string;
 		COREPACK_ENABLE_AUTO_PIN: string;
 		npm_config_user_agent: string;
@@ -279,7 +280,6 @@ declare module '$env/dynamic/private' {
 		__MISE_SESSION: string;
 		CLAUDE_CODE_SESSION_ID: string;
 		OSLogRateLimit: string;
-		SECURITYSESSIONID: string;
 		CLAUDECODE: string;
 		__MISE_ZSH_PRECMD_RUN: string;
 		npm_node_execpath: string;

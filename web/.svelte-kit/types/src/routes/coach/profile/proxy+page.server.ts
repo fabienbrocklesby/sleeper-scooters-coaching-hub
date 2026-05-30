@@ -32,6 +32,8 @@ export const actions = {
     const bookingWindowMaxDaysRaw = parseInt(formData.get('bookingWindowMaxDays') as string, 10)
     const bookingWindowMinDays = isNaN(bookingWindowMinDaysRaw) ? undefined : Math.min(Math.max(1, bookingWindowMinDaysRaw), 365)
     const bookingWindowMaxDays = isNaN(bookingWindowMaxDaysRaw) ? undefined : Math.min(Math.max(1, bookingWindowMaxDaysRaw), 365)
+    const friendGroupMinParticipantsRaw = formData.get('friendGroupMinParticipants') as string
+    const friendGroupMinParticipants = parseInt(friendGroupMinParticipantsRaw, 10)
 
     const specialties = specialtiesRaw
       ? specialtiesRaw.split(',').map(s => s.trim()).filter(Boolean)
@@ -39,7 +41,7 @@ export const actions = {
 
     try {
       await api.updateMyProfile(
-        { bio, photoUrl, instagram, specialties, groupMaxParticipants, bookingWindowMinDays, bookingWindowMaxDays },
+        { bio, photoUrl, instagram, specialties, groupMaxParticipants, bookingWindowMinDays, bookingWindowMaxDays, ...(isNaN(friendGroupMinParticipants) ? {} : { friendGroupMinParticipants }) },
         cookie
       )
     } catch (err) {

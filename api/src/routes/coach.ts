@@ -233,6 +233,35 @@ router.get('/friend-group-requests', async (c) => {
   return c.json(withCounts)
 })
 
+router.get('/friend-group-requests/:id/signups', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+
+  const requestId = c.req.param('id')
+  const requestRows = await db.select({ id: friendGroupRequests.id })
+    .from(friendGroupRequests)
+    .where(and(eq(friendGroupRequests.id, requestId), eq(friendGroupRequests.coachId, coach.id)))
+    .limit(1)
+
+  if (!requestRows[0]) return c.json({ error: 'Request not found' }, 404)
+
+  const signups = await db
+    .select({
+      id: friendGroupSignups.id,
+      parentName: friendGroupSignups.parentName,
+      parentEmail: friendGroupSignups.parentEmail,
+      childName: friendGroupSignups.childName,
+      childAge: friendGroupSignups.childAge,
+      notes: friendGroupSignups.notes,
+      createdAt: friendGroupSignups.createdAt,
+    })
+    .from(friendGroupSignups)
+    .where(eq(friendGroupSignups.requestId, requestId))
+    .orderBy(friendGroupSignups.createdAt)
+
+  return c.json(signups)
+})
+
 router.post('/friend-group-requests/:id/approve', async (c) => {
   const coach = await getCoachForUser(c.get('userId'))
   if (!coach) return c.json({ error: 'Coach profile not found' }, 404)

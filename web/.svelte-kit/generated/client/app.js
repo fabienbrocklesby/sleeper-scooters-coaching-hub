@@ -19,7 +19,10 @@ export const nodes = [
 	() => import('./nodes/15'),
 	() => import('./nodes/16'),
 	() => import('./nodes/17'),
-	() => import('./nodes/18')
+	() => import('./nodes/18'),
+	() => import('./nodes/19'),
+	() => import('./nodes/20'),
+	() => import('./nodes/21')
 ];
 
 export const server_loads = [2,3];
@@ -32,14 +35,17 @@ export const dictionary = {
 		"/admin/lessons": [~8,[2]],
 		"/admin/skateparks": [~9,[2]],
 		"/book/confirm": [10],
-		"/coaches/[id]": [~17],
+		"/coaches": [~18],
+		"/coaches/[id]": [~19],
 		"/coach": [~11,[3]],
 		"/coach/availability": [~12,[3]],
 		"/coach/lessons": [~13,[3]],
 		"/coach/lessons/new": [~14,[3]],
 		"/coach/parks": [~15,[3]],
 		"/coach/profile": [~16,[3]],
-		"/login": [~18]
+		"/coach/requests": [~17,[3]],
+		"/login": [~20],
+		"/request/[shareCode]": [~21]
 	};
 
 export const hooks = {

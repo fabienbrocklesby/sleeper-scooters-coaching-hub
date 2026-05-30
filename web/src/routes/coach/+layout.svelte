@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte'
 	import { page } from '$app/stores'
 	import { api } from '$lib/api.js'
+	import { fade } from 'svelte/transition'
 
 	let { children }: { children: Snippet } = $props()
 
@@ -16,7 +17,7 @@
 <div class="dash-wrapper">
 	<!-- Desktop top nav -->
 	<header class="dash-topnav">
-		<a href="/" class="dash-topnav-logo">
+		<a href="/coach" class="dash-topnav-logo">
 			<img src="/logo_light.svg" alt="Sleeper Scooters" class="dash-topnav-logo-img" />
 		</a>
 		<nav class="dash-topnav-links">
@@ -134,7 +135,11 @@
 	</header>
 
 	<main class="dash-main">
-		{@render children()}
+		{#key path}
+			<div in:fade={{ duration: 180 }}>
+				{@render children()}
+			</div>
+		{/key}
 	</main>
 
 	<!-- Mobile bottom tabs -->
