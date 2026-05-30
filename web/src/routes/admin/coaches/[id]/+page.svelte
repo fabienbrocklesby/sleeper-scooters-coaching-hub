@@ -56,37 +56,23 @@
         />
       </div>
     </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
-      <div class="field">
-        <label class="label" for="latitude">Latitude</label>
-        <input
-          id="latitude"
-          name="latitude"
-          type="number"
-          step="0.000001"
-          min="-90"
-          max="90"
-          value={coach.latitude ?? ''}
-          placeholder="-41.286"
-        />
-      </div>
-      <div class="field">
-        <label class="label" for="longitude">Longitude</label>
-        <input
-          id="longitude"
-          name="longitude"
-          type="number"
-          step="0.000001"
-          min="-180"
-          max="180"
-          value={coach.longitude ?? ''}
-          placeholder="174.776"
-        />
-      </div>
+    <div class="field">
+      <label class="label" for="address">Update map pin address (optional)</label>
+      <input
+        id="address"
+        name="address"
+        type="text"
+        placeholder="e.g. 40 Halifax St, Nelson, New Zealand"
+      />
+      <p style="font-size:var(--text-xs); color:var(--color-text-muted); margin-top: 4px;">
+        {#if coach.latitude && coach.longitude}
+          Map pin set ({coach.latitude.toFixed(4)}, {coach.longitude.toFixed(4)}). Enter a new address to move it.
+        {:else}
+          No map pin yet. Enter an address to place one.
+        {/if}
+        Not shown publicly.
+      </p>
     </div>
-    <p style="font-size:var(--text-xs); color:var(--color-text-dim); margin:-8px 0 20px;">
-      Get coordinates from Google Maps: right-click a location &rarr; copy lat/lng.
-    </p>
     <div class="field">
       <label class="label" for="bio">Bio</label>
       <textarea id="bio" name="bio" rows="4">{coach.bio ?? ''}</textarea>

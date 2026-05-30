@@ -24,14 +24,12 @@ export const actions: Actions = {
     const startsAtRaw = formData.get('startsAt') as string
     const durationMinutes = parseInt(formData.get('durationMinutes') as string, 10)
     const maxParticipants = parseInt(formData.get('maxParticipants') as string, 10)
-    const priceInput = parseFloat(formData.get('priceNzd') as string)
 
     const formValues = {
       title, description, locationName, city,
       startsAt: startsAtRaw,
       durationMinutes: isNaN(durationMinutes) ? undefined : durationMinutes,
       maxParticipants: isNaN(maxParticipants) ? undefined : maxParticipants,
-      priceNzd: isNaN(priceInput) ? undefined : priceInput,
     }
 
     if (!title || !locationName || !city || !startsAtRaw) {
@@ -46,18 +44,11 @@ export const actions: Actions = {
       return fail(400, { error: 'Max participants must be a positive number.', ...formValues })
     }
 
-    if (isNaN(priceInput) || priceInput < 0) {
-      return fail(400, { error: 'Price must be a non-negative number.', ...formValues })
-    }
-
-    // Convert datetime-local to ISO string
     const startsAt = new Date(startsAtRaw).toISOString()
-    // Price stored in cents
-    const priceNzd = Math.round(priceInput * 100)
 
     try {
       await api.createLesson(
-        { title, description, locationName, city, startsAt, durationMinutes, maxParticipants, priceNzd },
+        { title, description, locationName, city, startsAt, durationMinutes, maxParticipants },
         cookie
       )
     } catch (err) {

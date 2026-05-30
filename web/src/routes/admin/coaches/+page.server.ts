@@ -2,6 +2,21 @@ import type { PageServerLoad, Actions } from './$types'
 import { redirect, fail } from '@sveltejs/kit'
 import { api } from '$lib/api.js'
 
+async function geocodeAddress(address: string): Promise<{ latitude: number; longitude: number } | null> {
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(address)}&format=json&limit=1`
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'Sleeper-Scooters-Coaching-Hub/1.0' }
+    })
+    if (!res.ok) return null
+    const results = await res.json() as Array<{ lat: string; lon: string }>
+    if (!results[0]) return null
+    return { latitude: parseFloat(results[0].lat), longitude: parseFloat(results[0].lon) }
+  } catch {
+    return null
+  }
+}
+
 export const load: PageServerLoad = async ({ locals, cookies }) => {
   if (!locals.user || locals.user.role !== 'admin') {
     redirect(302, '/login')
@@ -29,6 +44,7 @@ export const actions: Actions = {
     const photoUrl = (data.get('photoUrl') as string | null)?.trim() || null
     const instagram = (data.get('instagram') as string | null)?.trim() || null
     const specialtiesRaw = (data.get('specialties') as string | null)?.trim() ?? ''
+    const address = (data.get('address') as string | null)?.trim() || null
     const isActive = data.get('isActive') === 'on'
 
     if (!name || !email || !password || !city) {
@@ -49,9 +65,16 @@ export const actions: Actions = {
     const privateRateNzd = Math.round(privateRateDollars * 100)
     const groupRateNzd = Math.round(groupRateDollars * 100)
 
+    const coords = address ? await geocodeAddress(address) : null
+
     try {
       await api.adminCreateCoach(
-        { name, email, password, city, privateRateNzd, groupRateNzd, bio, photoUrl, instagram, specialties, isActive },
+        {
+          name, email, password, city, privateRateNzd, groupRateNzd,
+          bio, photoUrl, instagram, specialties, isActive,
+          latitude: coords?.latitude ?? null,
+          longitude: coords?.longitude ?? null,
+        },
         cookie
       )
       return { success: 'Coach created successfully.' }

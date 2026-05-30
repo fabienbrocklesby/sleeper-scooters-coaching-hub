@@ -113,7 +113,7 @@ export const api = {
     }, cookie),
   getMyLessons: (cookie: string) =>
     apiFetch<GroupLesson[]>('/api/coach/lessons', {}, cookie),
-  createLesson: (data: Omit<GroupLesson, 'id' | 'coachId' | 'status' | 'createdAt' | 'confirmedCount' | 'coachName'>, cookie: string) =>
+  createLesson: (data: Omit<GroupLesson, 'id' | 'coachId' | 'status' | 'createdAt' | 'confirmedCount' | 'coachName' | 'priceNzd'>, cookie: string) =>
     apiFetch<GroupLesson>('/api/coach/lessons', {
       method: 'POST', body: JSON.stringify(data)
     }, cookie),
@@ -127,7 +127,7 @@ export const api = {
     apiFetch<Coach>('/api/admin/coaches', {
       method: 'POST', body: JSON.stringify(data)
     }, cookie),
-  adminUpdateCoach: (id: string, data: Partial<Coach>, cookie: string) =>
+  adminUpdateCoach: (id: string, data: Partial<Coach> | Record<string, unknown>, cookie: string) =>
     apiFetch<void>(`/api/admin/coaches/${id}`, {
       method: 'PUT', body: JSON.stringify(data)
     }, cookie),

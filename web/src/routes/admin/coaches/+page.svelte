@@ -118,6 +118,13 @@
         <label class="label" for="specialties">Specialties (comma-separated)</label>
         <input id="specialties" name="specialties" type="text" placeholder="e.g. Beginner, Tricks, Competition" />
       </div>
+      <div class="field">
+        <label class="label" for="address">Address for map pin (optional)</label>
+        <input id="address" name="address" type="text" placeholder="e.g. 40 Halifax St, Nelson, New Zealand" />
+        <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 4px;">
+          Used to place the coach pin on the map. Not shown publicly.
+        </p>
+      </div>
       <div class="field" style="display:flex; align-items:center; gap:10px;">
         <input id="isActive" name="isActive" type="checkbox" style="width:auto;" />
         <label for="isActive" style="margin:0; font-size: var(--text-sm); color: var(--color-text-muted);">Active</label>

@@ -110,22 +110,6 @@
       </div>
     </div>
 
-    <div class="field">
-      <label class="label" for="priceNzd">Price (NZD $)</label>
-      <input
-        id="priceNzd"
-        name="priceNzd"
-        type="number"
-        min="0"
-        step="0.01"
-        placeholder="e.g. 45.00"
-        value={form?.priceNzd ?? ''}
-      />
-      <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 4px;">
-        Enter price in dollars. E.g. enter 45 for $45.00 NZD.
-      </p>
-    </div>
-
     <div class="form-actions">
       <a href="/coach/lessons" class="btn btn-ghost">Cancel</a>
       <button class="btn btn-primary" type="submit" disabled={loading}>

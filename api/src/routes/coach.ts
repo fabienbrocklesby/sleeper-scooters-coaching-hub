@@ -90,7 +90,7 @@ router.post('/lessons', async (c) => {
   if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
   const body = await c.req.json<{
     title: string; description?: string; locationName: string; city: string
-    startsAt: string; durationMinutes?: number; maxParticipants: number; priceNzd: number
+    startsAt: string; durationMinutes?: number; maxParticipants: number
   }>()
   const inserted = await db.insert(groupLessons).values({
     coachId: coach.id,
@@ -101,7 +101,7 @@ router.post('/lessons', async (c) => {
     startsAt: new Date(body.startsAt),
     durationMinutes: body.durationMinutes ?? 60,
     maxParticipants: body.maxParticipants,
-    priceNzd: body.priceNzd
+    priceNzd: coach.groupRateNzd
   }).returning()
   return c.json(inserted[0], 201)
 })
@@ -115,7 +115,7 @@ router.put('/lessons/:id', async (c) => {
   if (!rows[0]) return c.json({ error: 'Lesson not found' }, 404)
   const body = await c.req.json<Partial<{
     title: string; description: string; locationName: string
-    city: string; startsAt: string; maxParticipants: number; priceNzd: number
+    city: string; startsAt: string; maxParticipants: number
   }>>()
   await db.update(groupLessons).set({
     ...body,
