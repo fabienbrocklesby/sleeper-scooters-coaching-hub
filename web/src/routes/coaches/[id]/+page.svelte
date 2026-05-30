@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { PageData } from './$types'
   import type { GroupLesson, Skatepark } from '$lib/api.js'
+  import { goto } from '$app/navigation'
+  import { api } from '$lib/api.js'
   import TimeSlotPicker from '$lib/components/TimeSlotPicker.svelte'
   import BookingForm from '$lib/components/BookingForm.svelte'
   import GroupLessonCard from '$lib/components/GroupLessonCard.svelte'
@@ -8,7 +10,7 @@
   let { data }: { data: PageData } = $props()
   let { coach, slotDays } = $derived(data)
 
-  let activeTab = $state<'private' | 'group'>('private')
+  let activeTab = $state<'private' | 'group' | 'friend_group'>('private')
   let selectedDate = $state<string | null>(null)
   let selectedSlot = $state<string | null>(null)
   let selectedGroupLesson = $state<GroupLesson | null>(null)
@@ -68,6 +70,73 @@
     const [h] = slot.split(':').map(Number)
     const endSlot = `${String(h + 1).padStart(2, '0')}:00`
     return `${dayStr}, ${slot} – ${endSlot}`
+  }
+
+  let fgSelectedDate = $state<string | null>(null)
+  let fgSelectedSlot = $state<string | null>(null)
+  let fgSelectedPark = $state<Skatepark | null>(null)
+  let fgAvailableParks = $state<Skatepark[]>([])
+  let fgShowParkPicker = $state(false)
+  let fgShowForm = $state(false)
+  let fgParentName = $state('')
+  let fgParentEmail = $state('')
+  let fgChildName = $state('')
+  let fgChildAge = $state('')
+  let fgNotes = $state('')
+  let fgLoading = $state(false)
+  let fgError = $state<string | null>(null)
+
+  function handleFgSlotSelect(date: string, slot: string) {
+    fgSelectedDate = date
+    fgSelectedSlot = slot || null
+    fgSelectedPark = null
+    fgShowParkPicker = false
+    fgShowForm = false
+    fgError = null
+    if (!slot) return
+    const dayData = slotDays.find(d => d.date === date)
+    const parks = dayData?.availableParks ?? []
+    fgAvailableParks = parks
+    if (parks.length <= 1) {
+      fgSelectedPark = parks[0] ?? null
+      fgShowForm = true
+    } else {
+      fgShowParkPicker = true
+    }
+  }
+
+  function resetFgBooking() {
+    fgSelectedDate = null
+    fgSelectedSlot = null
+    fgSelectedPark = null
+    fgAvailableParks = []
+    fgShowParkPicker = false
+    fgShowForm = false
+    fgError = null
+  }
+
+  async function submitFriendGroupRequest() {
+    if (!fgSelectedDate || !fgSelectedSlot || !fgParentName || !fgParentEmail || !fgChildName) return
+    fgLoading = true
+    fgError = null
+    try {
+      const result = await api.createFriendGroupRequest({
+        coachId: coach.id,
+        skateparkId: fgSelectedPark?.id ?? undefined,
+        preferredDate: fgSelectedDate,
+        preferredTime: fgSelectedSlot,
+        parentName: fgParentName,
+        parentEmail: fgParentEmail,
+        childName: fgChildName,
+        childAge: fgChildAge ? parseInt(fgChildAge, 10) : undefined,
+        notes: fgNotes || undefined
+      })
+      goto(`/request/${result.shareCode}`)
+    } catch (err) {
+      fgError = err instanceof Error ? err.message : 'Failed to submit request. Please try again.'
+    } finally {
+      fgLoading = false
+    }
   }
 
   const rateDisplay = $derived(`$${(coach.privateRateNzd / 100).toFixed(0)}/hr`)
@@ -145,6 +214,13 @@
           <span class="tab-badge">{coach.groupLessons.length}</span>
         {/if}
       </button>
+      <button
+        class="tab"
+        class:active={activeTab === 'friend_group'}
+        onclick={() => { activeTab = 'friend_group'; resetBooking(); resetFgBooking() }}
+      >
+        Friend Group
+      </button>
     </div>
 
     <div class="booking-content">
@@ -188,7 +264,7 @@
           />
         {/if}
 
-      {:else}
+      {:else if activeTab === 'group'}
         <!-- Group lessons -->
         {#if showBookingForm && selectedGroupLesson}
           <div class="form-section">
@@ -212,6 +288,83 @@
           <div class="empty-state">
             <p>No group sessions scheduled yet.</p>
             <p>Check back soon, or book a private lesson above.</p>
+          </div>
+        {/if}
+      {:else}
+        <!-- Friend Group tab -->
+        {#if fgShowParkPicker && fgSelectedDate && fgSelectedSlot}
+          <div class="form-section">
+            <button class="back-btn" onclick={() => { fgShowParkPicker = false; fgSelectedSlot = null; fgSelectedDate = null }}>← Change time</button>
+            <h3 style="font-size: var(--text-base); font-weight: 700; margin: 16px 0 12px;">Choose a skatepark</h3>
+            <div class="park-list">
+              {#each fgAvailableParks as park (park.id)}
+                <button
+                  class="park-option"
+                  onclick={() => { fgSelectedPark = park; fgShowParkPicker = false; fgShowForm = true }}
+                >
+                  <span class="park-option-name">{park.name}</span>
+                </button>
+              {/each}
+            </div>
+          </div>
+        {:else if fgShowForm && fgSelectedDate && fgSelectedSlot}
+          <div class="form-section">
+            <button class="back-btn" onclick={resetFgBooking}>← Change time</button>
+            {@const d = new Date(fgSelectedDate + 'T12:00:00')}
+            {@const dayStr = d.toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long' })}
+            {@const [fgH] = fgSelectedSlot.split(':').map(Number)}
+            {@const fgEndSlot = `${String(fgH + 1).padStart(2, '0')}:00`}
+            <div class="fg-summary">
+              <div class="fg-when">{dayStr}, {fgSelectedSlot} – {fgEndSlot}</div>
+              {#if fgSelectedPark}<div class="fg-park">{fgSelectedPark.name}</div>{/if}
+            </div>
+            <p class="fg-hint">Fill in your details. You'll get a shareable link so your friends can sign up too. Once enough people are in, the coach will review and approve.</p>
+            {#if fgError}
+              <div class="alert alert-error" style="margin-bottom: 16px;">{fgError}</div>
+            {/if}
+            <div class="fg-form">
+              <div class="fg-field-row">
+                <div class="field">
+                  <label class="label" for="fg-parent-name">Your name <span style="color:var(--color-danger)">*</span></label>
+                  <input id="fg-parent-name" type="text" bind:value={fgParentName} required />
+                </div>
+                <div class="field">
+                  <label class="label" for="fg-parent-email">Your email <span style="color:var(--color-danger)">*</span></label>
+                  <input id="fg-parent-email" type="email" bind:value={fgParentEmail} required />
+                </div>
+              </div>
+              <div class="fg-field-row">
+                <div class="field">
+                  <label class="label" for="fg-child-name">Child's name <span style="color:var(--color-danger)">*</span></label>
+                  <input id="fg-child-name" type="text" bind:value={fgChildName} required />
+                </div>
+                <div class="field">
+                  <label class="label" for="fg-child-age">Child's age</label>
+                  <input id="fg-child-age" type="number" min="3" max="18" bind:value={fgChildAge} />
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="fg-notes">Notes</label>
+                <textarea id="fg-notes" rows="2" bind:value={fgNotes} placeholder="Anything the coach should know..."></textarea>
+              </div>
+              <button
+                class="btn btn-primary"
+                onclick={submitFriendGroupRequest}
+                disabled={fgLoading || !fgParentName || !fgParentEmail || !fgChildName}
+              >
+                {fgLoading ? 'Submitting...' : 'Create request & get share link'}
+              </button>
+            </div>
+          </div>
+        {:else}
+          <div class="fg-intro">
+            <p class="fg-intro-text">Select a time slot to request a friend group session. You'll get a shareable link to send to other parents.</p>
+            <TimeSlotPicker
+              {slotDays}
+              selectedDate={fgSelectedDate}
+              selectedSlot={fgSelectedSlot}
+              onSelect={handleFgSlotSelect}
+            />
           </div>
         {/if}
       {/if}
@@ -308,4 +461,17 @@
     .coach-hero { grid-template-columns: 1fr; }
     .coach-photo-wrap { max-height: 260px; aspect-ratio: 16/9; }
   }
+
+  .fg-summary { margin-bottom: 12px; }
+  .fg-when { font-weight: 700; font-size: var(--text-sm); }
+  .fg-park { font-size: var(--text-sm); color: var(--color-text-muted); margin-top: 2px; }
+  .fg-hint {
+    font-size: var(--text-sm); color: var(--color-text-muted);
+    margin-bottom: 20px; line-height: 1.6;
+    padding: 12px 16px; background: var(--color-surface-2);
+    border-radius: var(--radius-sm); border: 1px solid var(--color-border);
+  }
+  .fg-form { display: flex; flex-direction: column; gap: 0; }
+  .fg-intro-text { font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: 20px; }
+  .fg-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 </style>
