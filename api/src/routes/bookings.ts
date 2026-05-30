@@ -28,7 +28,7 @@ router.post('/', async (c) => {
   if (!coachRows[0]) return c.json({ error: 'Coach not found' }, 404)
   const coach = coachRows[0]
 
-  let priceNzd = coach.hourlyRate
+  let priceNzd = coach.privateRateNzd
   let whenDescription = ''
   let locationName = coach.city
   let groupLesson = null

@@ -1,6 +1,6 @@
 import {
   pgTable, uuid, varchar, text, boolean,
-  timestamp, smallint, integer, time, date
+  timestamp, smallint, integer, time, date, doublePrecision
 } from 'drizzle-orm/pg-core'
 
 export const users = pgTable('users', {
@@ -20,7 +20,11 @@ export const coaches = pgTable('coaches', {
   city: varchar('city', { length: 100 }).notNull(),
   instagram: varchar('instagram', { length: 100 }),
   specialties: text('specialties').array().notNull().default([]),
-  hourlyRate: integer('hourly_rate').notNull(), // NZD cents
+  privateRateNzd: integer('private_rate_nzd').notNull().default(0), // NZD cents
+  groupRateNzd: integer('group_rate_nzd').notNull().default(0),     // NZD cents
+  groupMaxParticipants: smallint('group_max_participants').notNull().default(8),
+  latitude: doublePrecision('latitude'),
+  longitude: doublePrecision('longitude'),
   isActive: boolean('is_active').notNull().default(true),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 })

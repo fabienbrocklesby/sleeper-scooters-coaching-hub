@@ -23,11 +23,21 @@ router.get('/me', async (c) => {
 router.put('/me', async (c) => {
   const coach = await getCoachForUser(c.get('userId'))
   if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
-  const { bio, photoUrl, instagram, specialties } = await c.req.json<{
+  const { bio, photoUrl, instagram, specialties, groupMaxParticipants } = await c.req.json<{
     bio?: string; photoUrl?: string; instagram?: string; specialties?: string[]
+    groupMaxParticipants?: number
   }>()
+  const maxP = groupMaxParticipants !== undefined
+    ? Math.min(Math.max(1, Math.round(groupMaxParticipants)), 8)
+    : undefined
   await db.update(coaches)
-    .set({ bio, photoUrl, instagram, specialties: specialties ?? coach.specialties })
+    .set({
+      bio,
+      photoUrl,
+      instagram,
+      specialties: specialties ?? coach.specialties,
+      ...(maxP !== undefined ? { groupMaxParticipants: maxP } : {})
+    })
     .where(eq(coaches.id, coach.id))
   return c.json({ ok: true })
 })

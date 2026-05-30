@@ -17,8 +17,9 @@ router.get('/coaches', async (c) => {
 router.post('/coaches', async (c) => {
   const body = await c.req.json<{
     name: string; bio?: string; photoUrl?: string; city: string
-    instagram?: string; specialties?: string[]; hourlyRate: number
+    instagram?: string; specialties?: string[]; privateRateNzd: number; groupRateNzd: number
     email: string; password: string
+    latitude?: number | null; longitude?: number | null
   }>()
   const passwordHash = await bcrypt.hash(body.password, 12)
   const [user] = await db.insert(users).values({
@@ -28,7 +29,9 @@ router.post('/coaches', async (c) => {
     userId: user.id, name: body.name, bio: body.bio ?? null,
     photoUrl: body.photoUrl ?? null, city: body.city,
     instagram: body.instagram ?? null, specialties: body.specialties ?? [],
-    hourlyRate: body.hourlyRate
+    privateRateNzd: body.privateRateNzd, groupRateNzd: body.groupRateNzd,
+    latitude: body.latitude ?? null,
+    longitude: body.longitude ?? null,
   }).returning()
   return c.json(coach, 201)
 })
@@ -37,7 +40,8 @@ router.put('/coaches/:id', async (c) => {
   const id = c.req.param('id')
   const body = await c.req.json<Partial<{
     name: string; bio: string; photoUrl: string; city: string
-    instagram: string; specialties: string[]; hourlyRate: number; isActive: boolean
+    instagram: string; specialties: string[]; privateRateNzd: number; groupRateNzd: number; isActive: boolean
+    latitude: number | null; longitude: number | null
   }>>()
   await db.update(coaches).set(body).where(eq(coaches.id, id))
   return c.json({ ok: true })
