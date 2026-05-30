@@ -30,29 +30,35 @@
     data.requests.filter((r: FriendGroupRequest) => r.status === 'pending')
   )
 
-  // Sort bookings upcoming first
+  // Sort bookings upcoming first, exclude cancelled
   const sortedBookings = $derived(
-    [...data.bookings].sort((a, b) => {
-      if (!a.lessonDate) return 1
-      if (!b.lessonDate) return -1
-      return new Date(a.lessonDate).getTime() - new Date(b.lessonDate).getTime()
-    })
+    [...data.bookings]
+      .filter((b: Booking) => b.status !== 'cancelled')
+      .sort((a, b) => {
+        if (!a.lessonDate) return 1
+        if (!b.lessonDate) return -1
+        return new Date(a.lessonDate).getTime() - new Date(b.lessonDate).getTime()
+      })
   )
 
-  // Sort lessons by date
+  // Sort lessons by date, exclude cancelled
   const sortedLessons = $derived(
-    [...data.lessons].sort((a, b) =>
-      new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()
-    )
+    [...data.lessons]
+      .filter((l: GroupLesson) => l.status !== 'cancelled')
+      .sort((a, b) =>
+        new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()
+      )
   )
 
-  // Sort requests: pending first
+  // Sort requests: pending first, exclude rejected
   const sortedRequests = $derived(
-    [...data.requests].sort((a, b) => {
-      if (a.status === 'pending' && b.status !== 'pending') return -1
-      if (b.status === 'pending' && a.status !== 'pending') return 1
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    })
+    [...data.requests]
+      .filter((r: FriendGroupRequest) => r.status !== 'rejected')
+      .sort((a, b) => {
+        if (a.status === 'pending' && b.status !== 'pending') return -1
+        if (b.status === 'pending' && a.status !== 'pending') return 1
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      })
   )
 
   // Lazy-loaded signups per request
