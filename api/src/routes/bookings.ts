@@ -12,6 +12,7 @@ router.post('/', async (c) => {
     bookingType: 'private' | 'group'
     parentName: string
     parentEmail: string
+    parentPhone?: string
     childName: string
     childAge?: number
     lessonDate?: string
@@ -85,6 +86,7 @@ router.post('/', async (c) => {
     bookingType: body.bookingType,
     parentName: body.parentName,
     parentEmail: body.parentEmail,
+    parentPhone: body.parentPhone ?? null,
     childName: body.childName,
     childAge: body.childAge ?? null,
     lessonDate: body.lessonDate ?? null,

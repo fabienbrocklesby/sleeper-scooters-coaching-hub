@@ -63,6 +63,7 @@ export interface Booking {
   id: string; coachId: string; coachName?: string; groupLessonId: string | null
   skateparkId: string | null; skateparkName?: string | null
   bookingType: string; parentName: string; parentEmail: string
+  parentPhone?: string | null
   childName: string; childAge: number | null; lessonDate: string | null
   startTime: string | null; endTime: string | null
   shopifyOrderId: string | null; shopifyOrderNumber: string | null
@@ -117,7 +118,7 @@ export const api = {
 
   createBooking: (data: {
     coachId: string; bookingType: 'private' | 'group'; parentName: string
-    parentEmail: string; childName: string; childAge?: number
+    parentEmail: string; parentPhone?: string; childName: string; childAge?: number
     lessonDate?: string; startTime?: string; groupLessonId?: string
     skateparkId?: string; notes?: string
   }) => apiFetch<{ booking_id: string; checkout_url: string }>('/api/bookings', {
