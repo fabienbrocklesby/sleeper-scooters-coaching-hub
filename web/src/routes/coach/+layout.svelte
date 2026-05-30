@@ -20,6 +20,7 @@
       <a href="/coach/availability" class:active={$page.url.pathname.startsWith('/coach/availability')}>Availability</a>
       <a href="/coach/lessons" class:active={$page.url.pathname.startsWith('/coach/lessons')}>Group Lessons</a>
       <a href="/coach/parks" class:active={$page.url.pathname.startsWith('/coach/parks')}>My Parks</a>
+      <a href="/coach/requests" class:active={$page.url.pathname.startsWith('/coach/requests')}>Friend Requests</a>
       <a href="/coach/profile" class:active={$page.url.pathname.startsWith('/coach/profile')}>Profile</a>
     </nav>
     <button class="btn btn-ghost logout-btn" onclick={logout}>Sign out</button>
