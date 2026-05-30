@@ -4,7 +4,8 @@
   import CoachCard from '$lib/components/CoachCard.svelte'
   import PublicNav from '$lib/components/PublicNav.svelte'
   import type { Coach } from '$lib/api.js'
-  import { reveal } from '$lib/actions/reveal.js'
+  import { fly } from 'svelte/transition'
+  import { cubicOut } from 'svelte/easing'
 
   let { data }: { data: PageData } = $props()
 
@@ -31,7 +32,7 @@
 
 <div class="coaches-page">
 
-  <div class="page-hero" use:reveal>
+  <div class="page-hero">
     <h1>Find a coach near you</h1>
     <p>Click anywhere on the map to see coaches in that area</p>
   </div>
@@ -54,13 +55,18 @@
     </div>
 
     {#if displayCoaches.length > 0}
-      <div class="coaches-grid">
-        {#each displayCoaches as coach, i (coach.id)}
-          <div use:reveal={{ delay: Math.min(i * 70, 350) }} class="coach-reveal-wrap">
-            <CoachCard {coach} />
-          </div>
-        {/each}
-      </div>
+      {#key filterResult}
+        <div class="coaches-grid">
+          {#each displayCoaches as coach, i}
+            <div
+              in:fly={{ y: 16, duration: 380, delay: Math.min(i * 65, 340), easing: cubicOut }}
+              class="coach-reveal-wrap"
+            >
+              <CoachCard {coach} />
+            </div>
+          {/each}
+        </div>
+      {/key}
     {:else if filterActive}
       <div class="empty-state">
         <p>No coaches in this area yet.</p>

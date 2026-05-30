@@ -70,15 +70,33 @@
 
     leafletMap.on('click', (e: any) => {
       const { lat, lng } = e.latlng
-      if (clickCircle) clickCircle.remove()
+      if (clickCircle) { clickCircle.remove(); clickCircle = null }
+
+      // Start circle at radius 1, animate to full radius
       clickCircle = L.circle([lat, lng], {
-        radius: FILTER_RADIUS_KM * 1000,
+        radius: 1,
         color: '#C0392B',
         fillColor: '#C0392B',
-        fillOpacity: 0.07,
+        fillOpacity: 0,
         weight: 1.5,
         dashArray: '5 5',
       }).addTo(leafletMap)
+
+      const targetRadius = FILTER_RADIUS_KM * 1000
+      const duration = 650
+      const startTime = performance.now()
+
+      function animateCircle(now: number) {
+        if (!clickCircle) return
+        const progress = Math.min((now - startTime) / duration, 1)
+        // ease-out expo
+        const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress)
+        clickCircle.setRadius(targetRadius * eased)
+        clickCircle.setStyle({ fillOpacity: 0.07 * eased })
+        if (progress < 1) requestAnimationFrame(animateCircle)
+      }
+      requestAnimationFrame(animateCircle)
+
       isFiltered = true
       const nearest = findNearestCoaches(lat, lng, coaches, FILTER_RADIUS_KM)
       onFilter(nearest)
