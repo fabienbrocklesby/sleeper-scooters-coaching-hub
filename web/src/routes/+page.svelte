@@ -49,7 +49,7 @@
     <div class="container">
       <h2 class="section-title" use:reveal>Why it's different</h2>
       <div class="why-grid">
-        <div class="why-card" use:reveal={{ delay: 0 }}>
+        <div class="why-card card-lift" use:reveal={{ delay: 0 }}>
           <div class="why-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -60,7 +60,7 @@
           <h3>Real riders</h3>
           <p>Not PE teachers. The Sleeper team: the people actually shaping NZ scootering.</p>
         </div>
-        <div class="why-card" use:reveal={{ delay: 120 }}>
+        <div class="why-card card-lift" use:reveal={{ delay: 120 }}>
           <div class="why-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
@@ -70,7 +70,7 @@
           <h3>Your local park</h3>
           <p>Sessions at your nearest skatepark. No travel, no strangers' places.</p>
         </div>
-        <div class="why-card" use:reveal={{ delay: 240 }}>
+        <div class="why-card card-lift" use:reveal={{ delay: 240 }}>
           <div class="why-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -97,11 +97,13 @@
           <h3>Find a coach near you</h3>
           <p>Pick your city or region. See all the Sleeper riders coaching in your area.</p>
         </div>
+        <div class="how-connector" aria-hidden="true"></div>
         <div class="how-step" use:reveal={{ delay: 150 }}>
           <div class="step-num">02</div>
           <h3>Choose your session</h3>
           <p>Private, group, or friend group. Book a time that works for you.</p>
         </div>
+        <div class="how-connector" aria-hidden="true"></div>
         <div class="how-step" use:reveal={{ delay: 300 }}>
           <div class="step-num">03</div>
           <h3>Show up and ride</h3>
@@ -279,18 +281,6 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    transition:
-      border-color var(--dur-base) ease,
-      background-color var(--dur-base) ease,
-      transform var(--dur-moderate) var(--ease-standard),
-      box-shadow var(--dur-moderate) var(--ease-standard);
-  }
-
-  .why-card:hover {
-    border-color: rgba(192, 57, 43, 0.4);
-    background-color: var(--color-surface-2);
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-card-hover);
   }
 
   .why-icon {
@@ -329,32 +319,26 @@
   }
 
   .how-steps {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0;
-    position: relative;
-  }
-
-  .how-steps::before {
-    content: '';
-    position: absolute;
-    top: 28px;
-    left: calc(100% / 6);
-    right: calc(100% / 6);
-    height: 1px;
-    background: var(--color-border);
+    display: flex;
+    align-items: flex-start;
   }
 
   .how-step {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 0 32px;
     text-align: center;
+    min-width: 0;
   }
 
-  .how-step:first-child { padding-left: 0; }
-  .how-step:last-child { padding-right: 0; }
+  .how-connector {
+    flex: 0 0 48px;
+    height: 1px;
+    background: var(--color-border);
+    margin-top: 1.25rem;
+    flex-shrink: 0;
+  }
 
   .step-num {
     font-size: 2.5rem;
@@ -452,16 +436,15 @@
     }
 
     .how-steps {
-      grid-template-columns: 1fr;
+      flex-direction: column;
       gap: 40px;
     }
 
-    .how-steps::before {
+    .how-connector {
       display: none;
     }
 
     .how-step {
-      padding: 0;
       text-align: left;
     }
 

@@ -17,7 +17,7 @@
 
   <!-- Desktop top nav -->
   <header class="dash-topnav">
-    <div class="dash-topnav-logo">SLEEPER <span>·</span> <span style="font-weight:500; opacity:0.5; font-size:0.85em; letter-spacing:0.02em;">Admin</span></div>
+    <a href="/" class="dash-topnav-logo">SLEEPER <span style="color:var(--color-accent);">·</span> <span style="font-weight:500; opacity:0.45; font-size:0.85em; letter-spacing:0.02em;">Admin</span></a>
     <nav class="dash-topnav-links">
       <a href="/admin" class:active={path === '/admin'}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>

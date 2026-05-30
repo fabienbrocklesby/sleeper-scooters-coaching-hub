@@ -28,7 +28,7 @@
 
   let daySlots = $derived(slots.filter(s => s.dayOfWeek === activeDay))
 
-  let parks: Skatepark[] = data.parks
+  let parks = $derived(data.parks)
 
   function addSlot() {
     if (newStart >= newEnd) return

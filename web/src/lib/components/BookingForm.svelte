@@ -51,7 +51,7 @@
     }
   }
 
-  const priceDisplay = `$${(priceNzd / 100).toFixed(0)}`
+  const priceDisplay = $derived(`$${(priceNzd / 100).toFixed(0)}`)
 </script>
 
 <div class="booking-form-wrap">

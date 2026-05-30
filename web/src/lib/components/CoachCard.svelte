@@ -9,7 +9,7 @@
   const rateDisplay = $derived(`$${(coach.privateRateNzd / 100).toFixed(0)}/hr`)
 </script>
 
-<a href="/coaches/{coach.id}" class="coach-card">
+<a href="/coaches/{coach.id}" class="coach-card card-lift">
   <div class="photo-wrap">
     {#if coach.photoUrl}
       <img src={coach.photoUrl} alt={coach.name} class="photo" />
@@ -44,23 +44,6 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     overflow: hidden;
-    transition:
-      transform 250ms cubic-bezier(0.4, 0, 0.2, 1),
-      box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1),
-      border-color 150ms ease;
-    cursor: pointer;
-  }
-
-  .coach-card:hover {
-    transform: translateY(-6px);
-    box-shadow:
-      0 12px 36px rgba(0,0,0,0.5),
-      0 2px 8px rgba(0,0,0,0.3);
-    border-color: var(--color-accent);
-  }
-
-  .coach-card:active {
-    transform: translateY(-2px) scale(0.98);
   }
 
   .photo-wrap {

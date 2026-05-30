@@ -7,6 +7,7 @@
   import BookingForm from '$lib/components/BookingForm.svelte'
   import GroupLessonCard from '$lib/components/GroupLessonCard.svelte'
   import PublicNav from '$lib/components/PublicNav.svelte'
+  import { fade } from 'svelte/transition'
 
   let { data }: { data: PageData } = $props()
   let { coach, slotDays } = $derived(data)
@@ -228,6 +229,7 @@
 
     <div class="booking-content">
       {#if activeTab === 'private'}
+        <div in:fade={{ duration: 160 }}>
         {#if showParkPicker && selectedDate && selectedSlot}
           <div class="form-section">
             <button class="back-btn" onclick={() => { showParkPicker = false; selectedSlot = null; selectedDate = null }}>← Change time</button>
@@ -266,8 +268,10 @@
             onSelect={handleSlotSelect}
           />
         {/if}
+        </div>
 
       {:else if activeTab === 'group'}
+        <div in:fade={{ duration: 160 }}>
         <!-- Group lessons -->
         {#if showBookingForm && selectedGroupLesson}
           <div class="form-section">
@@ -293,7 +297,10 @@
             <p>Check back soon, or book a private lesson above.</p>
           </div>
         {/if}
+        </div>
+
       {:else}
+        <div in:fade={{ duration: 160 }}>
         <!-- Friend Group tab -->
         {#if fgShowParkPicker && fgSelectedDate && fgSelectedSlot}
           <div class="form-section">
@@ -370,6 +377,7 @@
             />
           </div>
         {/if}
+        </div>
       {/if}
     </div>
   </div>
@@ -429,11 +437,16 @@
     display: flex; align-items: center; gap: 8px;
     padding: 12px 20px; font-size: var(--text-sm); font-weight: 600;
     color: var(--color-text-muted); border-bottom: 2px solid transparent;
-    cursor: pointer; background: none; transition: color 0.15s, border-color 0.15s;
+    cursor: pointer; background: none;
+    transition:
+      color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease,
+      opacity 80ms ease;
     margin-bottom: -1px;
   }
 
   .tab:hover { color: var(--color-text); }
+  .tab:active { opacity: 0.6; transition-duration: 40ms; }
   .tab.active { color: var(--color-text); border-bottom-color: var(--color-accent); }
 
   .tab-badge {
@@ -450,10 +463,24 @@
     display: flex; flex-direction: column; align-items: flex-start;
     padding: 14px 16px; border: 1px solid var(--color-border);
     border-radius: var(--radius); background: var(--color-surface);
-    cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    cursor: pointer;
     text-align: left; width: 100%;
+    transition:
+      transform 250ms var(--ease-standard),
+      box-shadow 250ms var(--ease-standard),
+      border-color 150ms ease,
+      background-color 150ms ease;
   }
-  .park-option:hover { border-color: var(--color-accent); background: var(--color-surface-2); }
+  .park-option:hover {
+    border-color: rgba(192, 57, 43, 0.45);
+    background: var(--color-surface-2);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-lift-active);
+  }
+  .park-option:active {
+    transform: scale(0.98);
+    transition-duration: 80ms;
+  }
   .park-option-name { font-weight: 600; font-size: var(--text-sm); color: var(--color-text); }
 
   .lessons-list { display: flex; flex-direction: column; gap: 12px; }

@@ -8,7 +8,7 @@
   let loading = $state(false)
 
   // Initialise form values from loaded profile
-  let profile: Coach = data.profile
+  let profile = $derived(data.profile)
 
   let specialtiesDisplay = $derived((profile.specialties ?? []).join(', '))
 </script>
