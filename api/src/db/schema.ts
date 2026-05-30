@@ -63,7 +63,7 @@ export const friendGroupRequests = pgTable('friend_group_requests', {
   preferredTime: time('preferred_time').notNull(),
   shareCode: varchar('share_code', { length: 12 }).notNull().unique(),
   status: varchar('status', { length: 20 }).notNull().default('pending'),
-  groupLessonId: uuid('group_lesson_id'),
+  groupLessonId: uuid('group_lesson_id'), // no .references() — breaks circular dep with groupLessons; app maintains this link
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 })
 
