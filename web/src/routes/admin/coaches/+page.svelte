@@ -33,7 +33,8 @@
       <tr>
         <th>Name</th>
         <th>City</th>
-        <th>Rate (NZD/hr)</th>
+        <th>Private (NZD)</th>
+        <th>Group (NZD)</th>
         <th>Status</th>
         <th>Actions</th>
       </tr>
@@ -43,7 +44,8 @@
         <tr>
           <td>{coach.name}</td>
           <td>{coach.city}</td>
-          <td>${(coach.hourlyRate / 100).toFixed(2)}</td>
+          <td>${(coach.privateRateNzd / 100).toFixed(2)}</td>
+          <td>${(coach.groupRateNzd / 100).toFixed(2)}</td>
           <td>
             {#if coach.isActive}
               <span style="color: var(--color-success)">Active</span>
@@ -90,9 +92,15 @@
         <label class="label" for="city">City *</label>
         <input id="city" name="city" type="text" required />
       </div>
-      <div class="field">
-        <label class="label" for="hourlyRate">Hourly Rate (NZD) *</label>
-        <input id="hourlyRate" name="hourlyRate" type="number" min="0" step="0.01" required />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+        <div class="field">
+          <label class="label" for="privateRateNzd">Private rate (NZD) *</label>
+          <input id="privateRateNzd" name="privateRateNzd" type="number" min="0" step="0.01" required />
+        </div>
+        <div class="field">
+          <label class="label" for="groupRateNzd">Group rate (NZD) *</label>
+          <input id="groupRateNzd" name="groupRateNzd" type="number" min="0" step="0.01" required />
+        </div>
       </div>
       <div class="field">
         <label class="label" for="bio">Bio</label>

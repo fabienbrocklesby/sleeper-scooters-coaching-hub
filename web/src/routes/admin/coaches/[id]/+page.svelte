@@ -30,18 +30,63 @@
       <label class="label" for="city">City *</label>
       <input id="city" name="city" type="text" value={coach.city} required />
     </div>
-    <div class="field">
-      <label class="label" for="hourlyRate">Hourly Rate (NZD) *</label>
-      <input
-        id="hourlyRate"
-        name="hourlyRate"
-        type="number"
-        min="0"
-        step="0.01"
-        value={(coach.hourlyRate / 100).toFixed(2)}
-        required
-      />
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+      <div class="field">
+        <label class="label" for="privateRateNzd">Private rate (NZD) *</label>
+        <input
+          id="privateRateNzd"
+          name="privateRateNzd"
+          type="number"
+          min="0"
+          step="0.01"
+          value={(coach.privateRateNzd / 100).toFixed(2)}
+          required
+        />
+      </div>
+      <div class="field">
+        <label class="label" for="groupRateNzd">Group rate (NZD) *</label>
+        <input
+          id="groupRateNzd"
+          name="groupRateNzd"
+          type="number"
+          min="0"
+          step="0.01"
+          value={(coach.groupRateNzd / 100).toFixed(2)}
+          required
+        />
+      </div>
     </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+      <div class="field">
+        <label class="label" for="latitude">Latitude</label>
+        <input
+          id="latitude"
+          name="latitude"
+          type="number"
+          step="0.000001"
+          min="-90"
+          max="90"
+          value={coach.latitude ?? ''}
+          placeholder="-41.286"
+        />
+      </div>
+      <div class="field">
+        <label class="label" for="longitude">Longitude</label>
+        <input
+          id="longitude"
+          name="longitude"
+          type="number"
+          step="0.000001"
+          min="-180"
+          max="180"
+          value={coach.longitude ?? ''}
+          placeholder="174.776"
+        />
+      </div>
+    </div>
+    <p style="font-size:var(--text-xs); color:var(--color-text-dim); margin:-8px 0 20px;">
+      Get coordinates from Google Maps: right-click a location &rarr; copy lat/lng.
+    </p>
     <div class="field">
       <label class="label" for="bio">Bio</label>
       <textarea id="bio" name="bio" rows="4">{coach.bio ?? ''}</textarea>

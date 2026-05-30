@@ -25,31 +25,44 @@ export const actions: Actions = {
 
     const name = (data.get('name') as string | null)?.trim()
     const city = (data.get('city') as string | null)?.trim()
-    const hourlyRateDollars = parseFloat((data.get('hourlyRate') as string) ?? '0')
+    const privateRateDollars = parseFloat((data.get('privateRateNzd') as string) ?? '0')
+    const groupRateDollars = parseFloat((data.get('groupRateNzd') as string) ?? '0')
     const bio = (data.get('bio') as string | null)?.trim() || null
     const photoUrl = (data.get('photoUrl') as string | null)?.trim() || null
     const instagram = (data.get('instagram') as string | null)?.trim() || null
     const specialtiesRaw = (data.get('specialties') as string | null)?.trim() ?? ''
     const isActive = data.get('isActive') === 'on'
+    const latRaw = (data.get('latitude') as string | null)?.trim()
+    const lngRaw = (data.get('longitude') as string | null)?.trim()
+    const latitude = latRaw ? parseFloat(latRaw) : null
+    const longitude = lngRaw ? parseFloat(lngRaw) : null
 
     if (!name || !city) {
       return fail(400, { error: 'Name and city are required.' })
     }
-
-    if (isNaN(hourlyRateDollars) || hourlyRateDollars < 0) {
-      return fail(400, { error: 'Hourly rate must be a valid number.' })
+    if (isNaN(privateRateDollars) || privateRateDollars < 0) {
+      return fail(400, { error: 'Private rate must be a valid number.' })
+    }
+    if (isNaN(groupRateDollars) || groupRateDollars < 0) {
+      return fail(400, { error: 'Group rate must be a valid number.' })
+    }
+    if (latitude !== null && (isNaN(latitude) || latitude < -90 || latitude > 90)) {
+      return fail(400, { error: 'Latitude must be between -90 and 90.' })
+    }
+    if (longitude !== null && (isNaN(longitude) || longitude < -180 || longitude > 180)) {
+      return fail(400, { error: 'Longitude must be between -180 and 180.' })
     }
 
     const specialties = specialtiesRaw
       ? specialtiesRaw.split(',').map((s) => s.trim()).filter(Boolean)
       : []
-
-    const hourlyRate = Math.round(hourlyRateDollars * 100)
+    const privateRateNzd = Math.round(privateRateDollars * 100)
+    const groupRateNzd = Math.round(groupRateDollars * 100)
 
     try {
       await api.adminUpdateCoach(
         params.id,
-        { name, city, hourlyRate, bio, photoUrl, instagram, specialties, isActive },
+        { name, city, privateRateNzd, groupRateNzd, bio, photoUrl, instagram, specialties, isActive, latitude, longitude },
         cookie
       )
       return { success: 'Coach updated successfully.' }

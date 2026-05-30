@@ -23,7 +23,8 @@ export const actions: Actions = {
     const email = (data.get('email') as string | null)?.trim()
     const password = (data.get('password') as string | null)?.trim()
     const city = (data.get('city') as string | null)?.trim()
-    const hourlyRateDollars = parseFloat((data.get('hourlyRate') as string) ?? '0')
+    const privateRateDollars = parseFloat((data.get('privateRateNzd') as string) ?? '0')
+    const groupRateDollars = parseFloat((data.get('groupRateNzd') as string) ?? '0')
     const bio = (data.get('bio') as string | null)?.trim() || null
     const photoUrl = (data.get('photoUrl') as string | null)?.trim() || null
     const instagram = (data.get('instagram') as string | null)?.trim() || null
@@ -34,19 +35,23 @@ export const actions: Actions = {
       return fail(400, { error: 'Name, email, password and city are required.' })
     }
 
-    if (isNaN(hourlyRateDollars) || hourlyRateDollars < 0) {
-      return fail(400, { error: 'Hourly rate must be a valid number.' })
+    if (isNaN(privateRateDollars) || privateRateDollars < 0) {
+      return fail(400, { error: 'Private rate must be a valid number.' })
+    }
+    if (isNaN(groupRateDollars) || groupRateDollars < 0) {
+      return fail(400, { error: 'Group rate must be a valid number.' })
     }
 
     const specialties = specialtiesRaw
       ? specialtiesRaw.split(',').map((s) => s.trim()).filter(Boolean)
       : []
 
-    const hourlyRate = Math.round(hourlyRateDollars * 100)
+    const privateRateNzd = Math.round(privateRateDollars * 100)
+    const groupRateNzd = Math.round(groupRateDollars * 100)
 
     try {
       await api.adminCreateCoach(
-        { name, email, password, city, hourlyRate, bio, photoUrl, instagram, specialties, isActive },
+        { name, email, password, city, privateRateNzd, groupRateNzd, bio, photoUrl, instagram, specialties, isActive },
         cookie
       )
       return { success: 'Coach created successfully.' }
