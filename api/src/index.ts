@@ -15,7 +15,7 @@ import { startCleanupJob } from './lib/cleanup.js'
 
 const isDev = process.env.NODE_ENV !== 'production'
 
-const alwaysRequired = ['DATABASE_URL', 'JWT_SECRET', 'WEB_ORIGIN', 'RESEND_API_KEY', 'RESEND_FROM'] as const
+const alwaysRequired = ['DATABASE_URL', 'JWT_SECRET', 'WEB_ORIGIN', 'RESEND_API_KEY', 'RESEND_FROM', 'ADMIN_EMAIL'] as const
 for (const key of alwaysRequired) {
   if (!process.env[key]) throw new Error(`Missing required env var: ${key}`)
 }
