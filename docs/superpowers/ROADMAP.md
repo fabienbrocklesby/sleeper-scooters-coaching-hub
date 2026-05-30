@@ -20,14 +20,14 @@ This file tracks the five planned improvement sub-projects. Each gets its own sp
   - Spec: `docs/superpowers/specs/2026-05-30-admin-pricing-group-capacity.md`
   - Plan: `docs/superpowers/plans/2026-05-30-admin-pricing-group-capacity.md`
 
-- [ ] **3. Skatepark system**
+- [x] **3. Skatepark system** ✅ DONE
   - Coaches list the skateparks they operate at
   - Per-day skatepark availability (e.g., "Mon: all parks except Riverside")
   - Default: available at all listed parks
   - Skatepark shown to customers during booking flow
   - Booking availability window: coaches set how far in advance they can be booked (e.g., 1 week to 1 month)
-  - Spec: TBD
-  - Plan: TBD
+  - Spec: `docs/superpowers/specs/2026-05-30-skatepark-system-design.md`
+  - Plan: `docs/superpowers/plans/2026-05-30-skatepark-system.md`
 
 - [ ] **4. Friend group lesson request**
   - Customer can request a "friend group" lesson when no group lesson exists but coach is available

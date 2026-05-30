@@ -162,6 +162,7 @@
         <div class="autocomplete-wrap">
           <input
             id="address-new"
+            name="address"
             type="text"
             value={addressQuery}
             oninput={onAddressInput}

@@ -1,132 +1,221 @@
 <script lang="ts">
-  interface Region {
-    id: string
-    label: string
-    cx: number
-    cy: number
-  }
-
-  const regions: Region[] = [
-    { id: 'Auckland', label: 'Auckland', cx: 152, cy: 82 },
-    { id: 'Hamilton', label: 'Waikato', cx: 148, cy: 110 },
-    { id: 'Tauranga', label: 'Bay of Plenty', cx: 172, cy: 104 },
-    { id: 'Wellington', label: 'Wellington', cx: 158, cy: 192 },
-    { id: 'Nelson', label: 'Nelson', cx: 122, cy: 218 },
-    { id: 'Christchurch', label: 'Canterbury', cx: 126, cy: 268 },
-    { id: 'Dunedin', label: 'Otago', cx: 118, cy: 318 },
-  ]
+  import { onMount, onDestroy } from 'svelte'
+  import { findNearestCoaches, NZ_CITY_COORDS } from '$lib/geo.js'
+  import type { Coach } from '$lib/api.js'
 
   interface Props {
-    selected: string | null
-    onSelect: (region: string) => void
+    coaches: Coach[]
+    onFilter: (coaches: Coach[] | null) => void
   }
 
-  let { selected, onSelect }: Props = $props()
+  let { coaches, onFilter }: Props = $props()
+
+  // Markers are placed once at mount; coaches prop is not reactive post-mount.
+  // If dynamic coach reloading is added later, rebuild markers in a $effect.
+  const FILTER_RADIUS_KM = 80
+
+  let mapEl: HTMLDivElement
+  let leafletMap: any
+  let clickCircle: any
+  let isFiltered = $state(false)
+
+  onMount(async () => {
+    const L = (await import('leaflet')).default
+
+    leafletMap = L.map(mapEl, {
+      center: [-41.2, 172.5],
+      zoom: 5,
+      scrollWheelZoom: true,
+      minZoom: 4,
+      maxZoom: 14,
+      maxBounds: [[-52, 160], [-33, 185]],
+    })
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains: 'abcd',
+      maxZoom: 19,
+    }).addTo(leafletMap)
+
+    const makeIcon = (name: string, city: string) =>
+      L.divIcon({
+        className: '',
+        html: `<div class="coach-pin" title="${name} — ${city}"></div>`,
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+        popupAnchor: [0, -12],
+      })
+
+    coaches.forEach(coach => {
+      let lat = coach.latitude
+      let lng = coach.longitude
+      if (lat == null || lng == null) {
+        const fallback = NZ_CITY_COORDS[coach.city]
+        if (!fallback) return
+        ;[lat, lng] = fallback
+      }
+      L.marker([lat, lng], { icon: makeIcon(coach.name, coach.city) })
+        .bindTooltip(
+          `<strong>${coach.name}</strong><span>${coach.city}</span>`,
+          { direction: 'top', offset: [0, -12], className: 'map-tooltip' }
+        )
+        .addTo(leafletMap)
+    })
+
+    leafletMap.on('click', (e: any) => {
+      const { lat, lng } = e.latlng
+      if (clickCircle) clickCircle.remove()
+      clickCircle = L.circle([lat, lng], {
+        radius: FILTER_RADIUS_KM * 1000,
+        color: '#FF4D00',
+        fillColor: '#FF4D00',
+        fillOpacity: 0.07,
+        weight: 1.5,
+        dashArray: '5 5',
+      }).addTo(leafletMap)
+      isFiltered = true
+      const nearest = findNearestCoaches(lat, lng, coaches, FILTER_RADIUS_KM)
+      onFilter(nearest)
+    })
+  })
+
+  onDestroy(() => {
+    if (leafletMap) leafletMap.remove()
+  })
+
+  function clearFilter() {
+    if (clickCircle) { clickCircle.remove(); clickCircle = null }
+    isFiltered = false
+    onFilter(null)
+  }
 </script>
 
-<div class="map-wrap">
-  <svg
-    viewBox="0 0 280 420"
-    xmlns="http://www.w3.org/2000/svg"
-    class="nz-map"
-    aria-label="New Zealand map — select your region"
-  >
-    <!-- North Island simplified outline -->
-    <path
-      d="M 170 40 L 185 52 L 192 68 L 188 85 L 178 98 L 175 112 L 180 125 L 172 140 L 162 148 L 155 158 L 150 170 L 145 180 L 140 188 L 135 195 L 138 200 L 148 198 L 162 195 L 168 198 L 165 205 L 155 210 L 148 215 L 142 210 L 135 202 L 125 200 L 118 195 L 112 188 L 110 178 L 115 168 L 118 158 L 122 148 L 120 138 L 118 125 L 122 112 L 128 100 L 130 88 L 135 75 L 140 62 L 148 50 Z"
-      fill="var(--color-surface-2)"
-      stroke="var(--color-border)"
-      stroke-width="1.5"
-    />
-    <!-- South Island simplified outline -->
-    <path
-      d="M 142 210 L 148 215 L 155 210 L 165 205 L 168 198 L 175 200 L 180 210 L 178 222 L 172 232 L 165 240 L 158 248 L 152 258 L 148 268 L 145 278 L 142 292 L 138 305 L 132 318 L 125 328 L 118 335 L 110 338 L 102 332 L 95 322 L 92 310 L 95 298 L 100 288 L 102 275 L 98 262 L 95 248 L 92 235 L 95 222 L 100 212 L 108 205 L 118 200 L 125 200 L 132 202 L 138 207 Z"
-      fill="var(--color-surface-2)"
-      stroke="var(--color-border)"
-      stroke-width="1.5"
-    />
-    <!-- Stewart Island -->
-    <path
-      d="M 108 345 L 112 340 L 118 342 L 120 348 L 116 354 L 110 352 Z"
-      fill="var(--color-surface-2)"
-      stroke="var(--color-border)"
-      stroke-width="1"
-    />
+<svelte:head>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+</svelte:head>
 
-    <!-- Region markers -->
-    {#each regions as region}
-      {@const isSelected = selected === region.id}
-      <g
-        class="region-marker"
-        class:is-selected={isSelected}
-        onclick={() => onSelect(region.id)}
-        role="button"
-        tabindex="0"
-        aria-label={region.label}
-        onkeydown={(e) => e.key === 'Enter' && onSelect(region.id)}
-      >
-        <circle
-          cx={region.cx}
-          cy={region.cy}
-          r={isSelected ? 10 : 8}
-          class="region-dot"
-        />
-        <text
-          x={region.cx}
-          y={region.cy + 20}
-          text-anchor="middle"
-          class="region-label"
-        >
-          {region.label}
-        </text>
-      </g>
-    {/each}
-  </svg>
+<div class="map-wrap">
+  <div bind:this={mapEl} class="map-el"></div>
+  {#if isFiltered}
+    <button class="clear-btn" onclick={clearFilter}>
+      Clear selection
+    </button>
+  {/if}
 </div>
 
 <style>
   .map-wrap {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 16px;
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
   }
 
-  .nz-map {
+  .map-el {
+    height: 500px;
     width: 100%;
-    max-width: 280px;
-    height: auto;
-    filter: drop-shadow(0 4px 16px rgba(0,0,0,0.4));
   }
 
-  .region-marker {
-    cursor: pointer;
-  }
-
-  .region-dot {
-    fill: var(--color-surface);
-    stroke: var(--color-border);
-    stroke-width: 1.5;
-    transition: fill 0.2s, r 0.2s, stroke 0.2s;
-  }
-
-  .region-marker:hover .region-dot,
-  .region-marker.is-selected .region-dot {
-    fill: var(--color-accent);
-    stroke: var(--color-accent);
-  }
-
-  .region-label {
-    font-size: 9px;
-    fill: var(--color-text-muted);
+  .clear-btn {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    background: rgba(20, 20, 20, 0.85);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 8px 20px;
+    font-size: var(--text-sm);
     font-family: var(--font);
-    font-weight: 500;
-    pointer-events: none;
-    transition: fill 0.2s;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: color 0.15s, border-color 0.15s;
+    white-space: nowrap;
   }
 
-  .region-marker:hover .region-label,
-  .region-marker.is-selected .region-label {
-    fill: var(--color-text);
+  .clear-btn:hover {
+    color: var(--color-text);
+    border-color: var(--color-text-muted);
+  }
+
+  :global(.leaflet-control-zoom) {
+    border: 1px solid #2a2a2a !important;
+    border-radius: 8px !important;
+    overflow: hidden;
+  }
+
+  :global(.leaflet-control-zoom a) {
+    background: #141414 !important;
+    color: #f0f0f0 !important;
+    border-color: #2a2a2a !important;
+    line-height: 28px !important;
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 16px !important;
+  }
+
+  :global(.leaflet-control-zoom a:hover) {
+    background: #1c1c1c !important;
+    color: #FF4D00 !important;
+  }
+
+  :global(.leaflet-control-attribution) {
+    background: rgba(0, 0, 0, 0.55) !important;
+    color: #484848 !important;
+    font-size: 10px !important;
+  }
+
+  :global(.leaflet-control-attribution a) {
+    color: #555 !important;
+  }
+
+  :global(.coach-pin) {
+    width: 14px;
+    height: 14px;
+    background: #FF4D00;
+    border-radius: 50%;
+    border: 2.5px solid #fff;
+    box-shadow: 0 0 0 3px rgba(255, 77, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  :global(.coach-pin:hover) {
+    transform: scale(1.35);
+  }
+
+  :global(.map-tooltip.leaflet-tooltip) {
+    background: #141414 !important;
+    border: 1px solid #2a2a2a !important;
+    border-radius: 8px !important;
+    color: #f0f0f0 !important;
+    padding: 8px 12px !important;
+    font-family: Inter, system-ui, sans-serif !important;
+    font-size: 13px !important;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.5) !important;
+    line-height: 1.4;
+  }
+
+  :global(.map-tooltip.leaflet-tooltip strong) {
+    display: block;
+    font-weight: 700;
+  }
+
+  :global(.map-tooltip.leaflet-tooltip span) {
+    display: block;
+    font-size: 11px;
+    color: #808080;
+    margin-top: 2px;
+  }
+
+  :global(.map-tooltip.leaflet-tooltip-top::before) {
+    display: none !important;
   }
 </style>

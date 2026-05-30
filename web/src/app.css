@@ -161,9 +161,10 @@ input::placeholder, textarea::placeholder {
   letter-spacing: 0.03em;
 }
 
-.status-confirmed { color: var(--color-success); }
-.status-pending   { color: var(--color-warning); }
-.status-cancelled { color: var(--color-danger); }
+.status-confirmed        { color: var(--color-success); }
+.status-pending          { color: var(--color-warning); }
+.status-pending_payment  { color: var(--color-warning); }
+.status-cancelled        { color: var(--color-danger); }
 
 /* Dashboard layout */
 .dash-layout {

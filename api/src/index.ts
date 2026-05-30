@@ -12,9 +12,21 @@ import coachRoutes from './routes/coach.js'
 import adminRoutes from './routes/admin.js'
 import { startCleanupJob } from './lib/cleanup.js'
 
-const requiredEnv = ['DATABASE_URL', 'JWT_SECRET', 'WEB_ORIGIN', 'SHOPIFY_STORE_DOMAIN', 'SHOPIFY_ADMIN_API_TOKEN', 'SHOPIFY_WEBHOOK_SECRET', 'RESEND_API_KEY', 'RESEND_FROM'] as const
-for (const key of requiredEnv) {
+const isDev = process.env.NODE_ENV !== 'production'
+
+const alwaysRequired = ['DATABASE_URL', 'JWT_SECRET', 'WEB_ORIGIN', 'RESEND_API_KEY', 'RESEND_FROM'] as const
+for (const key of alwaysRequired) {
   if (!process.env[key]) throw new Error(`Missing required env var: ${key}`)
+}
+
+const shopifyVars = ['SHOPIFY_STORE_DOMAIN', 'SHOPIFY_ADMIN_API_TOKEN', 'SHOPIFY_WEBHOOK_SECRET'] as const
+const missingShopify = shopifyVars.filter(k => !process.env[k])
+if (missingShopify.length > 0) {
+  if (isDev) {
+    console.warn(`[dev] Shopify vars not set (${missingShopify.join(', ')}) — booking creation and webhooks will fail`)
+  } else {
+    throw new Error(`Missing required env vars: ${missingShopify.join(', ')}`)
+  }
 }
 
 const app = new Hono()

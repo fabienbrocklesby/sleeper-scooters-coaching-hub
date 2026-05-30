@@ -10,11 +10,7 @@
   // Initialise form values from loaded profile
   let profile: Coach = data.profile
 
-  let specialtiesDisplay = $derived(
-    form?.specialties != null
-      ? form.specialties
-      : (profile.specialties ?? []).join(', ')
-  )
+  let specialtiesDisplay = $derived((profile.specialties ?? []).join(', '))
 </script>
 
 <div class="page-header">
@@ -47,7 +43,7 @@
         name="name"
         type="text"
         required
-        value={form?.name ?? profile.name}
+        value={profile.name}
       />
     </div>
 
@@ -58,7 +54,7 @@
         name="bio"
         rows="4"
         placeholder="Tell parents and kids a bit about yourself and your coaching style..."
-      >{form?.bio ?? profile.bio ?? ''}</textarea>
+      >{profile.bio ?? ''}</textarea>
     </div>
 
     <div class="field">
@@ -68,7 +64,7 @@
         name="photoUrl"
         type="url"
         placeholder="https://..."
-        value={form?.photoUrl ?? profile.photoUrl ?? ''}
+        value={profile.photoUrl ?? ''}
       />
     </div>
 
@@ -81,7 +77,7 @@
           type="text"
           required
           placeholder="e.g. Nelson"
-          value={form?.city ?? profile.city}
+          value={profile.city}
         />
       </div>
 
@@ -92,7 +88,7 @@
           name="instagram"
           type="text"
           placeholder="@yourhandle"
-          value={form?.instagram ?? profile.instagram ?? ''}
+          value={profile.instagram ?? ''}
         />
       </div>
     </div>
@@ -118,7 +114,7 @@
           name="isActive"
           type="checkbox"
           style="width: auto;"
-          checked={form?.isActive != null ? form.isActive : profile.isActive}
+          checked={profile.isActive}
         />
         <span>Active — visible to parents booking sessions</span>
       </label>
@@ -132,12 +128,40 @@
         type="number"
         min="1"
         max="8"
-        value={form?.groupMaxParticipants ?? profile.groupMaxParticipants}
+        value={profile.groupMaxParticipants}
       />
       <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 4px;">
         Maximum 8 participants per group session.
       </p>
     </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+      <div class="field">
+        <label class="label" for="bookingWindowMinDays">Min days advance booking</label>
+        <input
+          id="bookingWindowMinDays"
+          name="bookingWindowMinDays"
+          type="number"
+          min="1"
+          max="365"
+          value={profile.bookingWindowMinDays}
+        />
+      </div>
+      <div class="field">
+        <label class="label" for="bookingWindowMaxDays">Max days advance booking</label>
+        <input
+          id="bookingWindowMaxDays"
+          name="bookingWindowMaxDays"
+          type="number"
+          min="1"
+          max="365"
+          value={profile.bookingWindowMaxDays}
+        />
+      </div>
+    </div>
+    <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: -8px; margin-bottom: 16px;">
+      Min 1, max 30 means customers can book from tomorrow up to 30 days ahead.
+    </p>
 
     <div class="form-actions">
       <button class="btn btn-primary" type="submit" disabled={loading}>

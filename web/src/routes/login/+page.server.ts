@@ -1,5 +1,6 @@
 import type { Actions, PageServerLoad } from './$types'
 import { redirect, fail } from '@sveltejs/kit'
+import { env } from '$env/dynamic/private'
 import { api } from '$lib/api.js'
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -19,9 +20,9 @@ export const actions: Actions = {
       return fail(400, { error: 'Email and password required' })
     }
 
+    let role: string
     try {
-      // The API sets the cookie on the response — we need to forward it
-      const res = await fetch(`${process.env.INTERNAL_API_URL ?? ''}/api/auth/login`, {
+      const res = await fetch(`${env.INTERNAL_API_URL ?? ''}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
@@ -33,7 +34,6 @@ export const actions: Actions = {
 
       const setCookieHeader = res.headers.get('set-cookie')
       if (setCookieHeader) {
-        // Parse and forward the session cookie
         const match = setCookieHeader.match(/session=([^;]+)/)
         if (match) {
           cookies.set('session', match[1], {
@@ -46,11 +46,12 @@ export const actions: Actions = {
         }
       }
 
-      const { role } = await res.json()
-      redirect(302, role === 'admin' ? '/admin' : '/coach')
-    } catch (err) {
-      if (err instanceof Response || (err as { status?: number }).status === 302) throw err
+      const body = await res.json()
+      role = body.role
+    } catch {
       return fail(500, { error: 'Login failed. Please try again.' })
     }
+
+    redirect(302, role === 'admin' ? '/admin' : '/coach')
   }
 }

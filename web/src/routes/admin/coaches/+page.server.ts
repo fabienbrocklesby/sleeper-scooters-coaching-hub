@@ -30,6 +30,7 @@ export const actions: Actions = {
     const instagram = (data.get('instagram') as string | null)?.trim() || null
     const specialtiesRaw = (data.get('specialties') as string | null)?.trim() ?? ''
     const isActive = data.get('isActive') === 'on'
+    const address = (data.get('address') as string | null)?.trim() || null
     const latRaw = (data.get('latitude') as string | null)?.trim()
     const lngRaw = (data.get('longitude') as string | null)?.trim()
     const latitude = latRaw ? parseFloat(latRaw) : null
@@ -55,7 +56,7 @@ export const actions: Actions = {
 
     try {
       await api.adminCreateCoach(
-        { name, email, password, city, privateRateNzd, groupRateNzd, bio, photoUrl, instagram, specialties, isActive, latitude, longitude },
+        { name, email, password, city, privateRateNzd, groupRateNzd, bio, photoUrl, instagram, specialties, isActive, address, latitude, longitude },
         cookie
       )
       return { success: 'Coach created successfully.' }

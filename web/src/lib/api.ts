@@ -32,12 +32,18 @@ async function apiFetch<T>(
 }
 
 // ---- Types ----
+export interface Skatepark {
+  id: string; name: string; city: string; createdAt?: string
+}
+
 export interface Coach {
   id: string; userId: string; name: string; bio: string | null
   photoUrl: string | null; city: string; instagram: string | null
   specialties: string[]; isActive: boolean; createdAt: string
   privateRateNzd: number; groupRateNzd: number; groupMaxParticipants: number
-  latitude: number | null; longitude: number | null
+  bookingWindowMinDays: number; bookingWindowMaxDays: number
+  address?: string | null; latitude: number | null; longitude: number | null
+  skateparks?: Skatepark[]
 }
 
 export interface GroupLesson {
@@ -50,10 +56,12 @@ export interface GroupLesson {
 export interface SlotDay {
   date: string
   slots: { start: string; end: string }[]
+  availableParks: Skatepark[]
 }
 
 export interface Booking {
   id: string; coachId: string; coachName?: string; groupLessonId: string | null
+  skateparkId: string | null; skateparkName?: string | null
   bookingType: string; parentName: string; parentEmail: string
   childName: string; childAge: number | null; lessonDate: string | null
   startTime: string | null; endTime: string | null
@@ -83,7 +91,8 @@ export const api = {
   createBooking: (data: {
     coachId: string; bookingType: 'private' | 'group'; parentName: string
     parentEmail: string; childName: string; childAge?: number
-    lessonDate?: string; startTime?: string; groupLessonId?: string; notes?: string
+    lessonDate?: string; startTime?: string; groupLessonId?: string
+    skateparkId?: string; notes?: string
   }) => apiFetch<{ booking_id: string; checkout_url: string }>('/api/bookings', {
     method: 'POST', body: JSON.stringify(data)
   }),
@@ -135,4 +144,22 @@ export const api = {
     apiFetch<Booking[]>(`/api/admin/bookings?${new URLSearchParams(params)}`, {}, cookie),
   adminGetLessons: (cookie: string) =>
     apiFetch<GroupLesson[]>('/api/admin/lessons', {}, cookie),
+  adminGetSkateparks: (cookie: string) =>
+    apiFetch<Skatepark[]>('/api/admin/skateparks', {}, cookie),
+  adminCreateSkatepark: (data: { name: string; city: string }, cookie: string) =>
+    apiFetch<Skatepark>('/api/admin/skateparks', {
+      method: 'POST', body: JSON.stringify(data)
+    }, cookie),
+  adminDeleteSkatepark: (id: string, cookie: string) =>
+    apiFetch<void>(`/api/admin/skateparks/${id}`, { method: 'DELETE' }, cookie),
+  getCoachSkateparks: (cookie: string) =>
+    apiFetch<{ allParks: Skatepark[]; coachParkIds: string[]; exclusions: { dayOfWeek: number; skateparkId: string }[] }>('/api/coach/skateparks', {}, cookie),
+  setCoachSkateparks: (parkIds: string[], cookie: string) =>
+    apiFetch<void>('/api/coach/skateparks', {
+      method: 'PUT', body: JSON.stringify({ parkIds })
+    }, cookie),
+  setCoachSkateparkExclusions: (exclusions: { dayOfWeek: number; skateparkId: string }[], cookie: string) =>
+    apiFetch<void>('/api/coach/skatepark-exclusions', {
+      method: 'PUT', body: JSON.stringify({ exclusions })
+    }, cookie),
 }

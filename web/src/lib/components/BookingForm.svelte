@@ -10,9 +10,11 @@
     priceNzd: number
     coachName: string
     whenDisplay: string
+    skateparkId?: string
+    skateparkName?: string
   }
 
-  let { coachId, bookingType, lessonDate, startTime, groupLessonId, priceNzd, coachName, whenDisplay }: Props = $props()
+  let { coachId, bookingType, lessonDate, startTime, groupLessonId, priceNzd, coachName, whenDisplay, skateparkId, skateparkName }: Props = $props()
 
   let parentName = $state('')
   let parentEmail = $state('')
@@ -39,6 +41,7 @@
         lessonDate,
         startTime,
         groupLessonId,
+        skateparkId: skateparkId || undefined,
         notes: notes || undefined
       })
       window.location.href = result.checkout_url
@@ -61,6 +64,12 @@
       <span class="label-text">When</span>
       <span>{whenDisplay}</span>
     </div>
+    {#if skateparkName}
+      <div class="summary-row">
+        <span class="label-text">Park</span>
+        <span>{skateparkName}</span>
+      </div>
+    {/if}
     <div class="summary-row">
       <span class="label-text">Price</span>
       <strong class="price">{priceDisplay}</strong>

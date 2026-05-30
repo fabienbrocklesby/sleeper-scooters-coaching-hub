@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { and, eq } from 'drizzle-orm'
 import { db } from '../db/index.js'
-import { bookings, coaches, groupLessons } from '../db/schema.js'
+import { bookings, coaches, groupLessons, skateparks } from '../db/schema.js'
 import { createDraftOrder } from '../services/shopify.js'
 
 const router = new Hono()
@@ -17,6 +17,7 @@ router.post('/', async (c) => {
     lessonDate?: string
     startTime?: string
     groupLessonId?: string
+    skateparkId?: string
     notes?: string
   }>()
 
@@ -33,6 +34,12 @@ router.post('/', async (c) => {
   let locationName = coach.city
   let groupLesson = null
 
+  let parkName: string | null = null
+  if (body.skateparkId) {
+    const parkRows = await db.select().from(skateparks).where(eq(skateparks.id, body.skateparkId)).limit(1)
+    if (parkRows[0]) parkName = parkRows[0].name
+  }
+
   if (body.bookingType === 'private') {
     if (!body.lessonDate || !body.startTime) {
       return c.json({ error: 'lessonDate and startTime required for private bookings' }, 400)
@@ -43,6 +50,7 @@ router.post('/', async (c) => {
     const d = new Date(body.lessonDate)
     const dayName = d.toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long' })
     whenDescription = `${dayName}, ${body.startTime} – ${endTime}`
+    locationName = parkName ?? coach.city
   } else {
     if (!body.groupLessonId) {
       return c.json({ error: 'groupLessonId required for group bookings' }, 400)
@@ -73,6 +81,7 @@ router.post('/', async (c) => {
   const inserted = await db.insert(bookings).values({
     coachId: body.coachId,
     groupLessonId: body.groupLessonId ?? null,
+    skateparkId: body.skateparkId ?? null,
     bookingType: body.bookingType,
     parentName: body.parentName,
     parentEmail: body.parentEmail,

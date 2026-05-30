@@ -1,6 +1,6 @@
 import {
   pgTable, uuid, varchar, text, boolean,
-  timestamp, smallint, integer, time, date, doublePrecision
+  timestamp, smallint, integer, time, date, doublePrecision, unique
 } from 'drizzle-orm/pg-core'
 
 export const users = pgTable('users', {
@@ -23,11 +23,34 @@ export const coaches = pgTable('coaches', {
   privateRateNzd: integer('private_rate_nzd').notNull().default(0), // NZD cents
   groupRateNzd: integer('group_rate_nzd').notNull().default(0),     // NZD cents
   groupMaxParticipants: smallint('group_max_participants').notNull().default(8),
+  bookingWindowMinDays: smallint('booking_window_min_days').notNull().default(1),
+  bookingWindowMaxDays: smallint('booking_window_max_days').notNull().default(30),
+  address: text('address'),
   latitude: doublePrecision('latitude'),
   longitude: doublePrecision('longitude'),
   isActive: boolean('is_active').notNull().default(true),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 })
+
+export const skateparks = pgTable('skateparks', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  name: varchar('name', { length: 255 }).notNull(),
+  city: varchar('city', { length: 100 }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+})
+
+export const coachSkateparks = pgTable('coach_skateparks', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  coachId: uuid('coach_id').references(() => coaches.id, { onDelete: 'cascade' }).notNull(),
+  skateparkId: uuid('skatepark_id').references(() => skateparks.id, { onDelete: 'cascade' }).notNull(),
+}, (t) => [unique().on(t.coachId, t.skateparkId)])
+
+export const coachSkateparkExclusions = pgTable('coach_skatepark_exclusions', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  coachId: uuid('coach_id').references(() => coaches.id, { onDelete: 'cascade' }).notNull(),
+  dayOfWeek: smallint('day_of_week').notNull(),
+  skateparkId: uuid('skatepark_id').references(() => skateparks.id, { onDelete: 'cascade' }).notNull(),
+}, (t) => [unique().on(t.coachId, t.dayOfWeek, t.skateparkId)])
 
 export const availabilitySlots = pgTable('availability_slots', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -56,6 +79,7 @@ export const bookings = pgTable('bookings', {
   id: uuid('id').defaultRandom().primaryKey(),
   coachId: uuid('coach_id').references(() => coaches.id).notNull(),
   groupLessonId: uuid('group_lesson_id').references(() => groupLessons.id),
+  skateparkId: uuid('skatepark_id').references(() => skateparks.id),
   bookingType: varchar('booking_type', { length: 10 }).notNull(), // 'private' | 'group'
   parentName: varchar('parent_name', { length: 255 }).notNull(),
   parentEmail: varchar('parent_email', { length: 255 }).notNull(),

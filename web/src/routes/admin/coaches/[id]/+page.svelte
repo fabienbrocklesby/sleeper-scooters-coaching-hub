@@ -5,7 +5,7 @@
   let { data, form }: { data: PageData; form: ActionData } = $props()
   let coach = $derived(data.coach)
 
-  let addressQuery = $state('')
+  let addressQuery = $state(data.coach.address ?? '')
   let suggestions = $state<Array<{ lat: string; lon: string; display_name: string }>>([])
   let pinLat = $state<number | null>(data.coach.latitude)
   let pinLng = $state<number | null>(data.coach.longitude)
@@ -97,6 +97,7 @@
       <div class="autocomplete-wrap">
         <input
           id="address"
+          name="address"
           type="text"
           value={addressQuery}
           oninput={onAddressInput}

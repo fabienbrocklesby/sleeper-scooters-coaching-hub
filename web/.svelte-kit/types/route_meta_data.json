@@ -1,0 +1,58 @@
+{
+	"/": [
+		"src/routes/+page.server.ts"
+	],
+	"/admin": [
+		"src/routes/admin/+page.server.ts",
+		"src/routes/admin/+layout.server.ts",
+		"src/routes/admin/+layout.server.ts"
+	],
+	"/admin/coaches": [
+		"src/routes/admin/coaches/+page.server.ts",
+		"src/routes/admin/+layout.server.ts"
+	],
+	"/admin/coaches/[id]": [
+		"src/routes/admin/coaches/[id]/+page.server.ts",
+		"src/routes/admin/+layout.server.ts"
+	],
+	"/admin/lessons": [
+		"src/routes/admin/lessons/+page.server.ts",
+		"src/routes/admin/+layout.server.ts"
+	],
+	"/admin/skateparks": [
+		"src/routes/admin/skateparks/+page.server.ts",
+		"src/routes/admin/+layout.server.ts"
+	],
+	"/book/confirm": [],
+	"/coaches/[id]": [
+		"src/routes/coaches/[id]/+page.server.ts"
+	],
+	"/coach": [
+		"src/routes/coach/+page.server.ts",
+		"src/routes/coach/+layout.server.ts",
+		"src/routes/coach/+layout.server.ts"
+	],
+	"/coach/availability": [
+		"src/routes/coach/availability/+page.server.ts",
+		"src/routes/coach/+layout.server.ts"
+	],
+	"/coach/lessons": [
+		"src/routes/coach/lessons/+page.server.ts",
+		"src/routes/coach/+layout.server.ts"
+	],
+	"/coach/lessons/new": [
+		"src/routes/coach/lessons/new/+page.server.ts",
+		"src/routes/coach/+layout.server.ts"
+	],
+	"/coach/parks": [
+		"src/routes/coach/parks/+page.server.ts",
+		"src/routes/coach/+layout.server.ts"
+	],
+	"/coach/profile": [
+		"src/routes/coach/profile/+page.server.ts",
+		"src/routes/coach/+layout.server.ts"
+	],
+	"/login": [
+		"src/routes/login/+page.server.ts"
+	]
+}

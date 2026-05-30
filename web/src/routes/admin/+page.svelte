@@ -48,6 +48,7 @@
         <th>Type</th>
         <th>Parent</th>
         <th>Child</th>
+        <th>Park</th>
         <th>Status</th>
         <th>Order #</th>
       </tr>
@@ -68,12 +69,13 @@
               <span style="color: var(--color-text-muted)">({booking.childAge})</span>
             {/if}
           </td>
+          <td>{booking.skateparkName ?? '—'}</td>
           <td><span class="status-{booking.status}">{booking.status.replace('_', ' ')}</span></td>
           <td>{booking.shopifyOrderNumber ?? '—'}</td>
         </tr>
       {:else}
         <tr>
-          <td colspan="7" style="text-align:center; color: var(--color-text-muted);">No bookings found.</td>
+          <td colspan="8" style="text-align:center; color: var(--color-text-muted);">No bookings found.</td>
         </tr>
       {/each}
     </tbody>

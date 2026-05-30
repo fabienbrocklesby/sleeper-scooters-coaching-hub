@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { PageData } from './$types'
-  import type { GroupLesson } from '$lib/api.js'
+  import type { GroupLesson, Skatepark } from '$lib/api.js'
   import TimeSlotPicker from '$lib/components/TimeSlotPicker.svelte'
   import BookingForm from '$lib/components/BookingForm.svelte'
   import GroupLessonCard from '$lib/components/GroupLessonCard.svelte'
@@ -13,26 +13,53 @@
   let selectedSlot = $state<string | null>(null)
   let selectedGroupLesson = $state<GroupLesson | null>(null)
   let showBookingForm = $state(false)
+  let showParkPicker = $state(false)
+  let selectedPark = $state<Skatepark | null>(null)
+  let availableParksForSlot = $state<Skatepark[]>([])
 
   function handleSlotSelect(date: string, slot: string) {
     selectedDate = date
     selectedSlot = slot || null
-    showBookingForm = !!slot
     selectedGroupLesson = null
+    selectedPark = null
+    showParkPicker = false
+
+    if (!slot) { showBookingForm = false; return }
+
+    const dayData = slotDays.find(d => d.date === date)
+    const parks = dayData?.availableParks ?? []
+    availableParksForSlot = parks
+
+    if (parks.length === 0) {
+      showBookingForm = true
+      showParkPicker = false
+    } else if (parks.length === 1) {
+      selectedPark = parks[0]
+      showBookingForm = true
+      showParkPicker = false
+    } else {
+      showParkPicker = true
+      showBookingForm = false
+    }
   }
 
   function handleGroupJoin(lesson: GroupLesson) {
     selectedGroupLesson = lesson
     showBookingForm = true
+    showParkPicker = false
     selectedDate = null
     selectedSlot = null
+    selectedPark = null
   }
 
   function resetBooking() {
     showBookingForm = false
+    showParkPicker = false
     selectedDate = null
     selectedSlot = null
     selectedGroupLesson = null
+    selectedPark = null
+    availableParksForSlot = []
   }
 
   function formatSlotDisplay(date: string, slot: string): string {
@@ -86,6 +113,13 @@
         <p class="bio">{coach.bio}</p>
       {/if}
       <div class="rate-badge">{rateDisplay} · Private lessons</div>
+      {#if coach.skateparks && coach.skateparks.length > 0}
+        <div class="parks-list">
+          {#each coach.skateparks as park (park.id)}
+            <span class="park-pill">{park.name}</span>
+          {/each}
+        </div>
+      {/if}
     </div>
   </div>
 
@@ -114,7 +148,23 @@
 
     <div class="booking-content">
       {#if activeTab === 'private'}
-        {#if showBookingForm && selectedDate && selectedSlot}
+        {#if showParkPicker && selectedDate && selectedSlot}
+          <div class="form-section">
+            <button class="back-btn" onclick={() => { showParkPicker = false; selectedSlot = null; selectedDate = null }}>← Change time</button>
+            <h3 style="font-size: var(--text-base); font-weight: 700; margin: 16px 0 12px;">Choose a skatepark</h3>
+            <div class="park-list">
+              {#each availableParksForSlot as park (park.id)}
+                <button
+                  class="park-option"
+                  onclick={() => { selectedPark = park; showParkPicker = false; showBookingForm = true }}
+                >
+                  <span class="park-option-name">{park.name}</span>
+                  <span class="park-option-city">{park.city}</span>
+                </button>
+              {/each}
+            </div>
+          </div>
+        {:else if showBookingForm && selectedDate && selectedSlot}
           <div class="form-section">
             <button class="back-btn" onclick={resetBooking}>← Change time</button>
             <BookingForm
@@ -125,6 +175,8 @@
               priceNzd={coach.privateRateNzd}
               coachName={coach.name}
               whenDisplay={formatSlotDisplay(selectedDate, selectedSlot)}
+              skateparkId={selectedPark?.id}
+              skateparkName={selectedPark?.name}
             />
           </div>
         {:else}
@@ -208,6 +260,12 @@
     width: fit-content;
   }
 
+  .parks-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .park-pill {
+    padding: 3px 10px; border: 1px solid var(--color-border); border-radius: 999px;
+    font-size: var(--text-xs); color: var(--color-text-muted);
+  }
+
   .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border); margin-bottom: 28px; }
 
   .tab {
@@ -229,6 +287,18 @@
   .form-section { display: flex; flex-direction: column; gap: 20px; max-width: 480px; }
   .back-btn { font-size: var(--text-sm); color: var(--color-text-muted); background: none; cursor: pointer; text-align: left; padding: 0; transition: color 0.15s; }
   .back-btn:hover { color: var(--color-text); }
+
+  .park-list { display: flex; flex-direction: column; gap: 8px; }
+  .park-option {
+    display: flex; flex-direction: column; align-items: flex-start;
+    padding: 14px 16px; border: 1px solid var(--color-border);
+    border-radius: var(--radius); background: var(--color-surface);
+    cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    text-align: left; width: 100%;
+  }
+  .park-option:hover { border-color: var(--color-accent); background: var(--color-surface-2); }
+  .park-option-name { font-weight: 600; font-size: var(--text-sm); color: var(--color-text); }
+  .park-option-city { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 2px; }
 
   .lessons-list { display: flex; flex-direction: column; gap: 12px; }
 

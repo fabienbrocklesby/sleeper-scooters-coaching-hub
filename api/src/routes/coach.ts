@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { and, eq, desc } from 'drizzle-orm'
 import { db } from '../db/index.js'
-import { coaches, availabilitySlots, bookings, groupLessons } from '../db/schema.js'
+import { coaches, availabilitySlots, bookings, groupLessons, skateparks, coachSkateparks, coachSkateparkExclusions } from '../db/schema.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
 import { sendCancellationEmail } from '../services/email.js'
 import type { AppVariables } from '../lib/types.js'
@@ -23,12 +23,18 @@ router.get('/me', async (c) => {
 router.put('/me', async (c) => {
   const coach = await getCoachForUser(c.get('userId'))
   if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
-  const { bio, photoUrl, instagram, specialties, groupMaxParticipants } = await c.req.json<{
+  const { bio, photoUrl, instagram, specialties, groupMaxParticipants, bookingWindowMinDays, bookingWindowMaxDays } = await c.req.json<{
     bio?: string; photoUrl?: string; instagram?: string; specialties?: string[]
-    groupMaxParticipants?: number
+    groupMaxParticipants?: number; bookingWindowMinDays?: number; bookingWindowMaxDays?: number
   }>()
   const maxP = groupMaxParticipants !== undefined
     ? Math.min(Math.max(1, Math.round(groupMaxParticipants)), 8)
+    : undefined
+  const minDays = bookingWindowMinDays !== undefined
+    ? Math.min(Math.max(1, Math.round(bookingWindowMinDays)), 365)
+    : undefined
+  const maxDays = bookingWindowMaxDays !== undefined
+    ? Math.min(Math.max(1, Math.round(bookingWindowMaxDays)), 365)
     : undefined
   await db.update(coaches)
     .set({
@@ -36,9 +42,52 @@ router.put('/me', async (c) => {
       photoUrl,
       instagram,
       specialties: specialties ?? coach.specialties,
-      ...(maxP !== undefined ? { groupMaxParticipants: maxP } : {})
+      ...(maxP !== undefined ? { groupMaxParticipants: maxP } : {}),
+      ...(minDays !== undefined ? { bookingWindowMinDays: minDays } : {}),
+      ...(maxDays !== undefined ? { bookingWindowMaxDays: maxDays } : {})
     })
     .where(eq(coaches.id, coach.id))
+  return c.json({ ok: true })
+})
+
+router.get('/skateparks', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+  const [allParks, myLinks, myExclusions] = await Promise.all([
+    db.select().from(skateparks).orderBy(skateparks.city, skateparks.name),
+    db.select().from(coachSkateparks).where(eq(coachSkateparks.coachId, coach.id)),
+    db.select().from(coachSkateparkExclusions).where(eq(coachSkateparkExclusions.coachId, coach.id))
+  ])
+  return c.json({
+    allParks,
+    coachParkIds: myLinks.map(l => l.skateparkId),
+    exclusions: myExclusions.map(e => ({ dayOfWeek: e.dayOfWeek, skateparkId: e.skateparkId }))
+  })
+})
+
+router.put('/skateparks', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+  const body = await c.req.json<{ parkIds: string[] }>()
+  await db.delete(coachSkateparks).where(eq(coachSkateparks.coachId, coach.id))
+  if (body.parkIds.length > 0) {
+    await db.insert(coachSkateparks).values(
+      body.parkIds.map(skateparkId => ({ coachId: coach.id, skateparkId }))
+    )
+  }
+  return c.json({ ok: true })
+})
+
+router.put('/skatepark-exclusions', async (c) => {
+  const coach = await getCoachForUser(c.get('userId'))
+  if (!coach) return c.json({ error: 'Coach profile not found' }, 404)
+  const body = await c.req.json<{ exclusions: { dayOfWeek: number; skateparkId: string }[] }>()
+  await db.delete(coachSkateparkExclusions).where(eq(coachSkateparkExclusions.coachId, coach.id))
+  if (body.exclusions.length > 0) {
+    await db.insert(coachSkateparkExclusions).values(
+      body.exclusions.map(e => ({ coachId: coach.id, dayOfWeek: e.dayOfWeek, skateparkId: e.skateparkId }))
+    )
+  }
   return c.json({ ok: true })
 })
 

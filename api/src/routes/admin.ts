@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { and, eq, gte, lte, desc } from 'drizzle-orm'
 import bcrypt from 'bcrypt'
 import { db } from '../db/index.js'
-import { coaches, users, bookings, groupLessons } from '../db/schema.js'
+import { coaches, users, bookings, groupLessons, skateparks } from '../db/schema.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
 import type { AppVariables } from '../lib/types.js'
 
@@ -19,6 +19,7 @@ router.post('/coaches', async (c) => {
     name: string; bio?: string; photoUrl?: string; city: string
     instagram?: string; specialties?: string[]; privateRateNzd: number; groupRateNzd: number
     email: string; password: string
+    address?: string | null
     latitude?: number | null; longitude?: number | null
   }>()
   const passwordHash = await bcrypt.hash(body.password, 12)
@@ -30,6 +31,7 @@ router.post('/coaches', async (c) => {
     photoUrl: body.photoUrl ?? null, city: body.city,
     instagram: body.instagram ?? null, specialties: body.specialties ?? [],
     privateRateNzd: body.privateRateNzd, groupRateNzd: body.groupRateNzd,
+    address: body.address ?? null,
     latitude: body.latitude ?? null,
     longitude: body.longitude ?? null,
   }).returning()
@@ -44,6 +46,7 @@ router.put('/coaches/:id', async (c) => {
     privateRateNzd: number; groupRateNzd: number
     groupMaxParticipants: number
     isActive: boolean
+    address: string | null
     latitude: number | null; longitude: number | null
   }>>()
   const update: Record<string, unknown> = {}
@@ -58,6 +61,7 @@ router.put('/coaches/:id', async (c) => {
   if (body.groupMaxParticipants !== undefined)
     update.groupMaxParticipants = Math.min(Math.max(1, Math.round(body.groupMaxParticipants)), 8)
   if (body.isActive !== undefined) update.isActive = body.isActive
+  if (body.address !== undefined) update.address = body.address
   if (body.latitude !== undefined) update.latitude = body.latitude
   if (body.longitude !== undefined) update.longitude = body.longitude
   await db.update(coaches).set(update).where(eq(coaches.id, id))
@@ -73,12 +77,35 @@ router.get('/bookings', async (c) => {
   if (to) conditions.push(lte(bookings.createdAt, new Date(to)))
   if (type) conditions.push(eq(bookings.bookingType, type))
   const rows = await db
-    .select({ booking: bookings, coachName: coaches.name })
+    .select({ booking: bookings, coachName: coaches.name, skateparkName: skateparks.name })
     .from(bookings)
     .innerJoin(coaches, eq(bookings.coachId, coaches.id))
+    .leftJoin(skateparks, eq(bookings.skateparkId, skateparks.id))
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .orderBy(desc(bookings.createdAt))
-  return c.json(rows.map(r => ({ ...r.booking, coachName: r.coachName })))
+  return c.json(rows.map(r => ({ ...r.booking, coachName: r.coachName, skateparkName: r.skateparkName ?? null })))
+})
+
+router.get('/skateparks', async (c) => {
+  const rows = await db.select().from(skateparks).orderBy(skateparks.city, skateparks.name)
+  return c.json(rows)
+})
+
+router.post('/skateparks', async (c) => {
+  const body = await c.req.json<{ name: string; city: string }>()
+  if (!body.name?.trim() || !body.city?.trim()) {
+    return c.json({ error: 'name and city are required' }, 400)
+  }
+  const [park] = await db.insert(skateparks).values({
+    name: body.name.trim(), city: body.city.trim()
+  }).returning()
+  return c.json(park, 201)
+})
+
+router.delete('/skateparks/:id', async (c) => {
+  const id = c.req.param('id')
+  await db.delete(skateparks).where(eq(skateparks.id, id))
+  return c.json({ ok: true })
 })
 
 router.get('/lessons', async (c) => {

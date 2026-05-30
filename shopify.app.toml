@@ -1,0 +1,20 @@
+name = "Sleeper Scooters Coaching"
+client_id = "f72e75abec18f8084340e3b383f0dce5"
+application_url = "https://coaching.sleeperscooters.co.nz"
+embedded = false
+
+[access_scopes]
+scopes = "write_draft_orders,read_draft_orders"
+
+[auth]
+redirect_urls = [
+  "https://coaching.sleeperscooters.co.nz/api/auth/callback",
+  "http://localhost"
+]
+
+[webhooks]
+api_version = "2024-01"
+
+[build]
+automatically_update_urls_on_dev = false
+dev_store_url = "cjhiles.myshopify.com"

@@ -6,15 +6,17 @@ export const load: PageServerLoad = async ({ params, cookies }) => {
   const session = cookies.get('session')
 
   try {
-    const [coach, slotDays] = await Promise.all([
-      api.getCoach(params.id, session),
-      api.getSlots(
-        params.id,
-        new Date().toISOString().split('T')[0],
-        new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-        session
-      )
-    ])
+    const coach = await api.getCoach(params.id, session)
+    const minDays = coach.bookingWindowMinDays ?? 1
+    const maxDays = coach.bookingWindowMaxDays ?? 30
+    const fromDate = new Date(Date.now() + minDays * 86400000)
+    const toDate = new Date(Date.now() + maxDays * 86400000)
+    const slotDays = await api.getSlots(
+      params.id,
+      fromDate.toISOString().split('T')[0],
+      toDate.toISOString().split('T')[0],
+      session
+    )
     return { coach, slotDays }
   } catch {
     error(404, 'Coach not found')
