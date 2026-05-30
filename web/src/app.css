@@ -4,9 +4,9 @@
   --color-surface:      #141414;
   --color-surface-2:    #1C1C1C;
   --color-border:       #242424;
-  --color-accent:       #FF4D00;
-  --color-accent-hover: #FF6620;
-  --color-accent-dim:   rgba(255, 77, 0, 0.12);
+  --color-accent:       #C0392B;
+  --color-accent-hover: #A93226;
+  --color-accent-dim:   rgba(192, 57, 43, 0.10);
   --color-text:         #F0F0F0;
   --color-text-muted:   #808080;
   --color-text-dim:     #484848;
@@ -124,6 +124,16 @@ input::placeholder, textarea::placeholder {
 .btn-ghost:hover {
   border-color: var(--color-text-muted);
   color: var(--color-text);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent);
+}
+
+.btn-outline:hover {
+  background: var(--color-accent-dim);
 }
 
 .btn:disabled {

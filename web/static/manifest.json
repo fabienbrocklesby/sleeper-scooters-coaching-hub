@@ -1,0 +1,18 @@
+{
+  "name": "Sleeper Coaching",
+  "short_name": "Sleeper",
+  "description": "Book a coaching session with a sponsored Sleeper rider near you.",
+  "start_url": "/coach",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#C0392B",
+  "background_color": "#0C0C0C",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
