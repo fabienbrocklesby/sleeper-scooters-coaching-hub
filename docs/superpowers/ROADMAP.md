@@ -37,13 +37,13 @@ This file tracks the five planned improvement sub-projects. Each gets its own sp
   - Spec: `docs/superpowers/specs/2026-05-30-friend-group-lesson-design.md`
   - Plan: `docs/superpowers/plans/2026-05-30-friend-group-lesson.md`
 
-- [ ] **5. Email notifications**
+- [x] **5. Email notifications** ✅ DONE
   - Coach: booking confirmation email with a "manage bookings" link button
   - Customer: friend group lesson accepted notification
   - Admin: order notification for every confirmed booking (like a Shopify order alert)
   - Improve all email templates (better HTML, on-brand)
-  - Spec: TBD
-  - Plan: TBD
+  - Spec: `docs/superpowers/specs/2026-05-30-email-notifications-design.md`
+  - Plan: `docs/superpowers/plans/2026-05-30-email-notifications.md`
 
 ---
 
