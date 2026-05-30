@@ -51,14 +51,14 @@
   .coach-card:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
-    border-color: var(--color-border);
+    border-color: var(--color-accent);
   }
 
   .photo-wrap {
     aspect-ratio: 3 / 4;
     overflow: hidden;
     background: var(--color-surface-2);
-    max-height: 280px;
+    width: 100%;
   }
 
   .photo {
@@ -128,6 +128,11 @@
   .cta {
     font-size: var(--text-sm);
     font-weight: 600;
+    color: var(--color-text-muted);
+    transition: color 0.15s;
+  }
+
+  .coach-card:hover .cta {
     color: var(--color-accent);
   }
 </style>

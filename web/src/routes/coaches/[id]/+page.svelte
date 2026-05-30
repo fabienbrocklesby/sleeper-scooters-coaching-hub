@@ -6,6 +6,7 @@
   import TimeSlotPicker from '$lib/components/TimeSlotPicker.svelte'
   import BookingForm from '$lib/components/BookingForm.svelte'
   import GroupLessonCard from '$lib/components/GroupLessonCard.svelte'
+  import PublicNav from '$lib/components/PublicNav.svelte'
 
   let { data }: { data: PageData } = $props()
   let { coach, slotDays } = $derived(data)
@@ -146,6 +147,8 @@
   <title>{coach.name} — Sleeper Coaching</title>
 </svelte:head>
 
+<PublicNav />
+
 <div class="coach-page">
   <!-- Back nav -->
   <div class="back-nav">
@@ -166,7 +169,7 @@
       <div class="coach-meta">
         <span>{coach.city}</span>
         {#if coach.instagram}
-          <a href="https://instagram.com/{coach.instagram}" target="_blank" rel="noopener" class="ig-link">
+          <a href="https://instagram.com/{coach.instagram}" target="_blank" rel="noopener noreferrer" class="ig-link">
             @{coach.instagram}
           </a>
         {/if}
@@ -308,12 +311,12 @@
             </div>
           </div>
         {:else if fgShowForm && fgSelectedDate && fgSelectedSlot}
+          {@const d = new Date(fgSelectedDate + 'T12:00:00')}
+          {@const dayStr = d.toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long' })}
+          {@const [fgH] = fgSelectedSlot.split(':').map(Number)}
+          {@const fgEndSlot = `${String(fgH + 1).padStart(2, '0')}:00`}
           <div class="form-section">
             <button class="back-btn" onclick={resetFgBooking}>← Change time</button>
-            {@const d = new Date(fgSelectedDate + 'T12:00:00')}
-            {@const dayStr = d.toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long' })}
-            {@const [fgH] = fgSelectedSlot.split(':').map(Number)}
-            {@const fgEndSlot = `${String(fgH + 1).padStart(2, '0')}:00`}
             <div class="fg-summary">
               <div class="fg-when">{dayStr}, {fgSelectedSlot} – {fgEndSlot}</div>
               {#if fgSelectedPark}<div class="fg-park">{fgSelectedPark.name}</div>{/if}
@@ -373,7 +376,7 @@
 </div>
 
 <style>
-  .coach-page { max-width: 900px; margin: 0 auto; padding: 0 24px 80px; }
+  .coach-page { max-width: 900px; margin: 0 auto; padding: 64px 24px 80px; }
 
   .back-nav { padding: 24px 0 16px; }
   .back-link { font-size: var(--text-sm); color: var(--color-text-muted); transition: color 0.15s; }
@@ -408,9 +411,10 @@
 
   .rate-badge {
     display: inline-block; padding: 6px 14px;
-    border: 1px solid var(--color-border); border-radius: 999px;
-    font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted);
+    border: 1px solid var(--color-accent); border-radius: 999px;
+    font-size: var(--text-sm); font-weight: 600; color: var(--color-accent);
     width: fit-content;
+    background: var(--color-accent-dim);
   }
 
   .parks-list { display: flex; flex-wrap: wrap; gap: 6px; }
