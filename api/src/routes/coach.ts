@@ -1,9 +1,10 @@
 import { Hono } from 'hono'
 import { and, eq, desc, sql } from 'drizzle-orm'
 import { db } from '../db/index.js'
-import { coaches, availabilitySlots, bookings, groupLessons, skateparks, coachSkateparkExclusions, friendGroupRequests, friendGroupSignups } from '../db/schema.js'
+import { coaches, availabilitySlots, bookings, groupLessons, skateparks, coachSkateparkExclusions, friendGroupRequests, friendGroupSignups, users } from '../db/schema.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
 import { sendCancellationEmail, sendFriendGroupApproved } from '../services/email.js'
+import { createDraftOrder } from '../services/shopify.js'
 import type { AppVariables } from '../lib/types.js'
 
 const router = new Hono<{ Variables: AppVariables }>()
@@ -282,8 +283,9 @@ router.post('/friend-group-requests/:id/approve', async (c) => {
     if (parkRows[0]) locationName = parkRows[0].name
   }
 
-  const startsAt = new Date(`${req.preferredDate}T${req.preferredTime.slice(0, 5)}:00Z`) // UTC; slice to HH:MM since Postgres returns time as HH:MM:SS
+  const startsAt = new Date(`${req.preferredDate}T${req.preferredTime.slice(0, 5)}:00Z`)
 
+  // Atomically approve and create the private group lesson
   const result = await db.transaction(async (tx) => {
     const claimed = await tx.update(friendGroupRequests)
       .set({ status: 'approved' })
@@ -303,36 +305,82 @@ router.post('/friend-group-requests/:id/approve', async (c) => {
       durationMinutes: 60,
       maxParticipants: coach.groupMaxParticipants,
       priceNzd: coach.groupRateNzd,
-      status: 'open'
+      status: 'friend_group' // private: not shown publicly, not bookable via public API
     }).returning({ id: groupLessons.id })
 
     await tx.update(friendGroupRequests)
       .set({ groupLessonId: lesson.id })
       .where(eq(friendGroupRequests.id, requestId))
 
-    return lesson.id
+    return lesson
   })
 
   if (!result) return c.json({ error: 'Request is not pending' }, 400)
 
+  const when = startsAt.toLocaleDateString('en-NZ', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  })
+
   const signups = await db.select().from(friendGroupSignups)
     .where(eq(friendGroupSignups.requestId, requestId))
 
-  const when = startsAt.toLocaleDateString('en-NZ', {
+  // Create a booking + Shopify draft order for each signup and email them their invoice
+  const PAYMENT_HOURS = 48
+  const expiresAt = new Date(Date.now() + PAYMENT_HOURS * 60 * 60 * 1000)
+  const deadlineStr = expiresAt.toLocaleDateString('en-NZ', {
     weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'
   })
 
-  await Promise.allSettled(signups.map(s => sendFriendGroupApproved({
-    parentEmail: s.parentEmail,
-    parentName: s.parentName,
-    childName: s.childName,
-    coachName: coach.name,
-    when,
-    location: locationName,
-    coachId: coach.id
-  })))
+  await Promise.allSettled(signups.map(async (signup) => {
+    try {
+      const childInfo = signup.childAge
+        ? `${signup.childName} (age ${signup.childAge})`
+        : signup.childName
 
-  return c.json({ groupLessonId: result })
+      const [booking] = await db.insert(bookings).values({
+        coachId: coach.id,
+        groupLessonId: result.id,
+        bookingType: 'group',
+        parentName: signup.parentName,
+        parentEmail: signup.parentEmail,
+        parentPhone: signup.parentPhone ?? null,
+        childName: signup.childName,
+        childAge: signup.childAge ?? null,
+        status: 'pending_payment',
+        expiresAt
+      }).returning({ id: bookings.id })
+
+      const { invoiceUrl, draftOrderId } = await createDraftOrder({
+        coachName: coach.name,
+        priceNzd: coach.groupRateNzd,
+        bookingId: booking.id,
+        when,
+        childInfo,
+        location: locationName
+      })
+
+      await Promise.all([
+        db.update(bookings).set({ shopifyDraftOrderId: draftOrderId }).where(eq(bookings.id, booking.id)),
+        db.update(friendGroupSignups).set({ bookingId: booking.id }).where(eq(friendGroupSignups.id, signup.id))
+      ])
+
+      await sendFriendGroupApproved({
+        parentEmail: signup.parentEmail,
+        parentName: signup.parentName,
+        childName: signup.childName,
+        coachName: coach.name,
+        when,
+        location: locationName,
+        invoiceUrl,
+        deadline: deadlineStr
+      })
+    } catch (err) {
+      console.error(`Failed to create booking/send email for signup ${signup.id}:`, err)
+    }
+  }))
+
+  return c.json({ groupLessonId: result.id })
 })
 
 router.post('/friend-group-requests/:id/reject', async (c) => {

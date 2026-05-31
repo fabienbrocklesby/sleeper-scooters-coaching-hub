@@ -102,6 +102,8 @@ export interface FriendGroupManageSignup {
   parentName: string
   childName: string
   childAge: number | null
+  bookingId: string | null
+  bookingStatus: string | null
   createdAt: string
 }
 

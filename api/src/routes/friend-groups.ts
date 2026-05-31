@@ -2,15 +2,17 @@ import { Hono } from 'hono'
 import { and, eq, sql } from 'drizzle-orm'
 import { randomBytes } from 'crypto'
 import { db } from '../db/index.js'
-import { coaches, skateparks, friendGroupRequests, friendGroupSignups, friendGroupInvites, users } from '../db/schema.js'
+import { coaches, skateparks, friendGroupRequests, friendGroupSignups, friendGroupInvites, groupLessons, bookings, users } from '../db/schema.js'
 import {
   sendFriendGroupRequestConfirmation,
   sendFriendGroupRequestCoachNotification,
   sendFriendGroupRequestAdminNotification,
   sendFriendGroupSignupConfirmation,
   sendFriendGroupOrganizerNewSignup,
-  sendFriendGroupInvite
+  sendFriendGroupInvite,
+  sendFriendGroupApproved
 } from '../services/email.js'
+import { createDraftOrder } from '../services/shopify.js'
 
 const router = new Hono()
 
@@ -224,9 +226,12 @@ router.get('/:shareCode/manage', async (c) => {
       parentName: friendGroupSignups.parentName,
       childName: friendGroupSignups.childName,
       childAge: friendGroupSignups.childAge,
+      bookingId: friendGroupSignups.bookingId,
+      bookingStatus: bookings.status,
       createdAt: friendGroupSignups.createdAt
     })
       .from(friendGroupSignups)
+      .leftJoin(bookings, eq(friendGroupSignups.bookingId, bookings.id))
       .where(eq(friendGroupSignups.requestId, rows[0].id))
       .orderBy(friendGroupSignups.createdAt),
     db.select({
@@ -255,10 +260,13 @@ router.post('/:shareCode/signup', async (c) => {
       status: friendGroupRequests.status,
       manageToken: friendGroupRequests.manageToken,
       coachId: friendGroupRequests.coachId,
+      groupLessonId: friendGroupRequests.groupLessonId,
       preferredDate: friendGroupRequests.preferredDate,
       preferredTime: friendGroupRequests.preferredTime,
       minParticipants: coaches.friendGroupMinParticipants,
-      coachName: coaches.name
+      coachName: coaches.name,
+      coachGroupRateNzd: coaches.groupRateNzd,
+      coachCity: coaches.city
     })
     .from(friendGroupRequests)
     .innerJoin(coaches, eq(friendGroupRequests.coachId, coaches.id))
@@ -266,7 +274,7 @@ router.post('/:shareCode/signup', async (c) => {
     .limit(1)
 
   if (!requestRows[0]) return c.json({ error: 'Request not found' }, 404)
-  if (requestRows[0].status !== 'pending') return c.json({ error: 'This request is no longer accepting signups' }, 409)
+  if (requestRows[0].status === 'rejected') return c.json({ error: 'This request is no longer accepting signups' }, 409)
 
   let body: {
     parentName: string
@@ -332,7 +340,72 @@ router.post('/:shareCode/signup', async (c) => {
   const shareUrl = `${process.env.WEB_ORIGIN}/request/${shareCode}`
   const manageUrl = `${process.env.WEB_ORIGIN}/request/${shareCode}/manage?token=${req.manageToken}`
   const dateStr = formatDate(req.preferredDate)
+  const timeDisplay = req.preferredTime.slice(0, 5)
 
+  // If request is already approved, create a booking immediately and send payment email
+  if (req.status === 'approved' && req.groupLessonId) {
+    try {
+      const lessonRows = await db.select({ startsAt: groupLessons.startsAt, locationName: groupLessons.locationName, priceNzd: groupLessons.priceNzd })
+        .from(groupLessons).where(eq(groupLessons.id, req.groupLessonId)).limit(1)
+      const lesson = lessonRows[0]
+
+      if (lesson) {
+        const PAYMENT_HOURS = 48
+        const expiresAt = new Date(Date.now() + PAYMENT_HOURS * 60 * 60 * 1000)
+        const when = new Date(lesson.startsAt).toLocaleDateString('en-NZ', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        })
+        const deadlineStr = expiresAt.toLocaleDateString('en-NZ', {
+          weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'
+        })
+        const childInfo = body.childAge ? `${body.childName} (age ${body.childAge})` : body.childName
+
+        const [booking] = await db.insert(bookings).values({
+          coachId: req.coachId,
+          groupLessonId: req.groupLessonId,
+          bookingType: 'group',
+          parentName: body.parentName,
+          parentEmail: body.parentEmail,
+          parentPhone: body.parentPhone ?? null,
+          childName: body.childName,
+          childAge: body.childAge ?? null,
+          status: 'pending_payment',
+          expiresAt
+        }).returning({ id: bookings.id })
+
+        const { invoiceUrl, draftOrderId } = await createDraftOrder({
+          coachName: req.coachName,
+          priceNzd: lesson.priceNzd,
+          bookingId: booking.id,
+          when,
+          childInfo,
+          location: lesson.locationName
+        })
+
+        await Promise.all([
+          db.update(bookings).set({ shopifyDraftOrderId: draftOrderId }).where(eq(bookings.id, booking.id)),
+          db.update(friendGroupSignups).set({ bookingId: booking.id }).where(eq(friendGroupSignups.id, signup.id))
+        ])
+
+        await sendFriendGroupApproved({
+          parentEmail: body.parentEmail,
+          parentName: body.parentName,
+          childName: body.childName,
+          coachName: req.coachName,
+          when,
+          location: lesson.locationName,
+          invoiceUrl,
+          deadline: deadlineStr
+        })
+      }
+    } catch (err) {
+      console.error('Failed to create booking for post-approval signup:', err)
+    }
+    return c.json({ id: signup.id }, 201)
+  }
+
+  // Request is pending — send confirmation + notify organizer
   const emails: Promise<unknown>[] = [
     sendFriendGroupSignupConfirmation({
       parentEmail: body.parentEmail,
@@ -340,12 +413,11 @@ router.post('/:shareCode/signup', async (c) => {
       childName: body.childName,
       coachName: req.coachName,
       preferredDate: dateStr,
-      preferredTime: req.preferredTime.slice(0, 5),
+      preferredTime: timeDisplay,
       shareUrl
     })
   ]
 
-  // Notify organizer if they exist and are a different person
   if (organizer && organizer.parentEmail !== body.parentEmail) {
     emails.push(sendFriendGroupOrganizerNewSignup({
       organizerEmail: organizer.parentEmail,

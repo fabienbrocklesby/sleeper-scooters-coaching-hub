@@ -93,23 +93,24 @@ export async function sendFriendGroupApproved(params: {
   coachName: string
   when: string
   location: string
-  coachId: string
+  invoiceUrl: string
+  deadline: string
 }) {
-  const bookUrl = `${process.env.WEB_ORIGIN}/coaches/${params.coachId}`
   await resend.emails.send({
     from: FROM,
     to: params.parentEmail,
-    subject: 'Your friend group session is on — book your spot',
+    subject: "Your friend group session is approved — pay to confirm your spot",
     html: layout(`
-      <h2 style="color:#FF4D00;margin-top:0">Your session is approved</h2>
+      <h2 style="color:#FF4D00;margin-top:0">Session approved — pay to confirm</h2>
       <p>Hey ${params.parentName},</p>
       <p>Great news — the friend group session for <strong>${params.childName}</strong> with <strong>${params.coachName}</strong> has been approved.</p>
       <table style="margin:16px 0;border-collapse:collapse;width:100%">
         <tr><td style="padding:6px 16px 6px 0;color:#888;width:80px">When</td><td><strong>${params.when}</strong></td></tr>
         <tr><td style="padding:6px 16px 6px 0;color:#888">Where</td><td><strong>${params.location}</strong></td></tr>
       </table>
-      <p>Head to the coach page and select the Group Sessions tab to complete your booking.</p>
-      ${btn(bookUrl, 'Book Your Spot')}
+      <p>Click below to complete your payment and lock in your spot. <strong>You have until ${params.deadline}</strong> — unpaid spots will be released after that.</p>
+      ${btn(params.invoiceUrl, 'Pay Now and Confirm Spot')}
+      <p style="font-size:13px;color:#888;margin-top:12px">Having trouble with the link? Copy and paste: ${params.invoiceUrl}</p>
     `)
   })
 }

@@ -81,7 +81,7 @@ describe('email service', () => {
     expect(call.html).not.toContain('(age ')
   })
 
-  it('sendFriendGroupApproved sends to signup with Book Your Spot button linking to coach page', async () => {
+  it('sendFriendGroupApproved sends payment link and deadline to each signup', async () => {
     await sendFriendGroupApproved({
       parentEmail: 'parent@test.com',
       parentName: 'Jane',
@@ -89,13 +89,15 @@ describe('email service', () => {
       coachName: 'Mike',
       when: 'Monday 9 June, 10:00',
       location: 'Riverside Skatepark',
-      coachId: 'coach-uuid-123'
+      invoiceUrl: 'https://checkout.shopify.com/invoice/abc123',
+      deadline: 'Wednesday 11 June, 10:00'
     })
     expect(mockSend).toHaveBeenCalledOnce()
     const call = mockSend.mock.calls[0][0]
     expect(call.to).toBe('parent@test.com')
-    expect(call.html).toContain('https://test.example.com/coaches/coach-uuid-123')
-    expect(call.html).toContain('Book Your Spot')
+    expect(call.html).toContain('https://checkout.shopify.com/invoice/abc123')
+    expect(call.html).toContain('Pay Now')
+    expect(call.html).toContain('Wednesday 11 June')
     expect(call.html).toContain('approved')
   })
 

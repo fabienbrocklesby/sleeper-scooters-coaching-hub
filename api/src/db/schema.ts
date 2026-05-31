@@ -77,6 +77,7 @@ export const friendGroupSignups = pgTable('friend_group_signups', {
   childName: varchar('child_name', { length: 255 }).notNull(),
   childAge: smallint('child_age'),
   notes: text('notes'),
+  bookingId: uuid('booking_id'), // no FK ref — avoids circular dep; set when booking created on approval
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 })
 

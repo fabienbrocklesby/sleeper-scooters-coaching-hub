@@ -90,22 +90,36 @@
       {:else}
         <ul class="signup-list">
           {#each req.signups as signup}
+            {@const paid = signup.bookingStatus === 'confirmed'}
+            {@const awaitingPayment = signup.bookingStatus === 'pending_payment'}
             <li class="signup-row">
               <div class="signup-avatar">{signup.childName[0]}</div>
               <div class="signup-info">
                 <span class="child-name">{signup.childName}{signup.childAge ? ` (age ${signup.childAge})` : ''}</span>
-                <span class="parent-name">Parent: {signup.parentName}</span>
+                <span class="parent-name">{signup.parentName}</span>
               </div>
+              {#if paid}
+                <span class="payment-badge paid">Paid</span>
+              {:else if awaitingPayment}
+                <span class="payment-badge awaiting">Awaiting payment</span>
+              {/if}
             </li>
           {/each}
         </ul>
 
-        {#if req.signups.length < req.minParticipants}
-          <p class="gap-note">
-            {req.minParticipants - req.signups.length} more {req.minParticipants - req.signups.length === 1 ? 'person' : 'people'} needed before the coach can approve.
+        {#if req.status === 'pending'}
+          {#if req.signups.length < req.minParticipants}
+            <p class="gap-note">
+              {req.minParticipants - req.signups.length} more {req.minParticipants - req.signups.length === 1 ? 'person' : 'people'} needed before the coach can approve.
+            </p>
+          {:else}
+            <p class="gap-note success">Group is big enough — the coach can now approve this session.</p>
+          {/if}
+        {:else if req.status === 'approved'}
+          {@const paidCount = req.signups.filter(s => s.bookingStatus === 'confirmed').length}
+          <p class="gap-note{paidCount === req.signups.length ? ' success' : ''}">
+            {paidCount} of {req.signups.length} {req.signups.length === 1 ? 'person has' : 'people have'} paid.
           </p>
-        {:else}
-          <p class="gap-note success">Group is big enough — the coach can now approve this session.</p>
         {/if}
       {/if}
     </div>
@@ -252,6 +266,13 @@
 
   .gap-note { font-size: var(--text-sm); color: var(--color-text-muted); margin-top: 14px; }
   .gap-note.success { color: var(--color-success); }
+
+  .payment-badge {
+    font-size: var(--text-xs); font-weight: 600; padding: 2px 8px;
+    border-radius: 999px; flex-shrink: 0; margin-left: auto;
+  }
+  .payment-badge.paid { background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,0.2); }
+  .payment-badge.awaiting { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.2); }
 
   .invite-form { display: flex; flex-direction: column; gap: 16px; }
   .field { display: flex; flex-direction: column; gap: 6px; }

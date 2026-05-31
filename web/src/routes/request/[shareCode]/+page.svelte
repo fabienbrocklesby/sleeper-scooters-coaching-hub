@@ -52,11 +52,13 @@
       </div>
     </div>
 
-    {#if req.status === 'approved' && req.groupLessonId}
-      <div class="approved-panel">
-        <h2>Great news — this session is on!</h2>
-        <p>The coach has approved this friend group session. Head to the coach's page to book your spot.</p>
-        <a href="/coaches/{req.coachId}" class="btn btn-primary">Book your spot</a>
+    {#if req.status === 'approved'}
+      <div class="approved-notice">
+        <span class="approved-icon">✓</span>
+        <div>
+          <strong>Session approved</strong>
+          <p>Sign up below and you'll receive a payment link by email to confirm your spot.</p>
+        </div>
       </div>
 
     {:else if req.status === 'rejected'}
@@ -66,7 +68,9 @@
         <a href="/" class="btn btn-ghost">Browse coaches</a>
       </div>
 
-    {:else}
+    {/if}
+
+    {#if req.status === 'pending' || req.status === 'approved'}
       <div class="share-section">
         <h2>Share this with your friends</h2>
         <p>Send this link to other parents — they can sign up below.</p>
@@ -79,7 +83,13 @@
         <h2>Add your spot</h2>
 
         {#if form?.joined}
-          <div class="alert alert-success">You're in! Share the link above with the other parents to fill the group.</div>
+          <div class="alert alert-success">
+            {#if req.status === 'approved'}
+              Check your email — we've sent you a payment link to confirm your spot.
+            {:else}
+              You're in! Share the link above with the other parents to fill the group.
+            {/if}
+          </div>
         {:else}
           {#if form?.error}
             <div class="alert alert-error" style="margin-bottom: 16px;">{form.error}</div>
@@ -170,12 +180,22 @@
   .status-label.approved { background: #dcfce7; color: #166534; }
   .status-label.rejected { background: #fee2e2; color: #991b1b; }
 
-  .approved-panel, .rejected-panel {
+  .approved-notice {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 18px; border-radius: var(--radius);
+    background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2);
+    margin-bottom: 20px;
+  }
+  .approved-icon { color: #4ade80; font-size: var(--text-base); font-weight: 700; flex-shrink: 0; }
+  .approved-notice strong { font-size: var(--text-sm); font-weight: 700; color: #4ade80; display: block; margin-bottom: 2px; }
+  .approved-notice p { font-size: var(--text-sm); color: var(--color-text-muted); margin: 0; }
+
+  .rejected-panel {
     background: var(--color-surface); border: 1px solid var(--color-border);
     border-radius: var(--radius-lg); padding: 32px; text-align: center; margin-bottom: 24px;
   }
-  .approved-panel h2, .rejected-panel h2 { font-size: var(--text-lg); font-weight: 700; margin-bottom: 8px; }
-  .approved-panel p, .rejected-panel p { color: var(--color-text-muted); font-size: var(--text-sm); margin-bottom: 20px; }
+  .rejected-panel h2 { font-size: var(--text-lg); font-weight: 700; margin-bottom: 8px; }
+  .rejected-panel p { color: var(--color-text-muted); font-size: var(--text-sm); margin-bottom: 20px; }
 
   .share-section {
     background: var(--color-surface); border: 1px solid var(--color-border);
