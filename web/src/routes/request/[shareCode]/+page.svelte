@@ -19,6 +19,7 @@
     {@const req = data.request}
     {@const d = new Date(req.preferredDate + 'T12:00:00')}
     {@const dateStr = d.toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+    {@const timeDisplay = req.preferredTime.slice(0, 5)}
     {@const [h] = req.preferredTime.split(':').map(Number)}
     {@const endTime = `${String(h + 1).padStart(2, '0')}:00`}
 
@@ -32,7 +33,7 @@
         {:else}
           <span class="park-name">{req.city}</span>
         {/if}
-        <span class="datetime">{dateStr}, {req.preferredTime} – {endTime}</span>
+        <span class="datetime">{dateStr}, {timeDisplay} – {endTime}</span>
       </div>
 
       <div class="status-bar">

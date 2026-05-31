@@ -1,8 +1,9 @@
 import { Hono } from 'hono'
 import { and, eq } from 'drizzle-orm'
 import { db } from '../db/index.js'
-import { bookings, coaches, groupLessons, skateparks } from '../db/schema.js'
+import { bookings, coaches, groupLessons, skateparks, users } from '../db/schema.js'
 import { createDraftOrder } from '../services/shopify.js'
+import { sendPendingBookingCoach, sendPendingBookingAdmin } from '../services/email.js'
 
 const router = new Hono()
 
@@ -23,12 +24,13 @@ router.post('/', async (c) => {
   }>()
 
   const coachRows = await db
-    .select()
+    .select({ coach: coaches, userEmail: users.email })
     .from(coaches)
+    .innerJoin(users, eq(coaches.userId, users.id))
     .where(and(eq(coaches.id, body.coachId), eq(coaches.isActive, true)))
     .limit(1)
   if (!coachRows[0]) return c.json({ error: 'Coach not found' }, 404)
-  const coach = coachRows[0]
+  const { coach, userEmail: coachEmail } = coachRows[0]
 
   let priceNzd = coach.privateRateNzd
   let whenDescription = ''
@@ -112,6 +114,31 @@ router.post('/', async (c) => {
     .update(bookings)
     .set({ shopifyDraftOrderId: draftOrderId })
     .where(eq(bookings.id, bookingId))
+
+  await Promise.allSettled([
+    sendPendingBookingCoach({
+      coachEmail,
+      coachName: coach.name,
+      childName: body.childName,
+      childAge: body.childAge ?? null,
+      parentName: body.parentName,
+      parentEmail: body.parentEmail,
+      bookingType: body.bookingType,
+      when: whenDescription,
+      location: locationName
+    }),
+    sendPendingBookingAdmin({
+      adminEmail: process.env.ADMIN_EMAIL!,
+      coachName: coach.name,
+      childName: body.childName,
+      childAge: body.childAge ?? null,
+      parentName: body.parentName,
+      parentEmail: body.parentEmail,
+      bookingType: body.bookingType,
+      when: whenDescription,
+      location: locationName
+    })
+  ])
 
   return c.json({ booking_id: bookingId, checkout_url: invoiceUrl })
 })

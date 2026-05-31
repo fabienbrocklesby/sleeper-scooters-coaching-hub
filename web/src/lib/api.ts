@@ -97,6 +97,26 @@ export interface FriendGroupSignup {
   createdAt: string
 }
 
+export interface FriendGroupManageSignup {
+  id: string
+  parentName: string
+  childName: string
+  childAge: number | null
+  createdAt: string
+}
+
+export interface FriendGroupInvite {
+  id: string
+  email: string
+  joinedAt: string | null
+  createdAt: string
+}
+
+export interface FriendGroupManageView extends Omit<FriendGroupRequest, 'signupCount'> {
+  signups: FriendGroupManageSignup[]
+  invites: FriendGroupInvite[]
+}
+
 export interface AvailabilitySlot {
   id: string; coachId: string; dayOfWeek: number; startTime: string; endTime: string
 }
@@ -196,11 +216,19 @@ export const api = {
   getFriendGroupRequest: (shareCode: string) =>
     apiFetch<FriendGroupRequest>(`/api/friend-groups/${shareCode}`),
 
+  getFriendGroupManage: (shareCode: string, token: string) =>
+    apiFetch<FriendGroupManageView>(`/api/friend-groups/${shareCode}/manage?token=${encodeURIComponent(token)}`),
+
   joinFriendGroup: (shareCode: string, data: {
     parentName: string; parentEmail: string; childName: string; childAge?: number; notes?: string
   }) => apiFetch<{ id: string }>(`/api/friend-groups/${shareCode}/signup`, {
     method: 'POST', body: JSON.stringify(data)
   }),
+
+  inviteFriendGroup: (shareCode: string, token: string, emails: string[]) =>
+    apiFetch<{ sent: number; skipped: number }>(`/api/friend-groups/${shareCode}/invite`, {
+      method: 'POST', body: JSON.stringify({ token, emails })
+    }),
 
   // Friend groups — coach
   getMyFriendGroupRequests: (cookie: string) =>

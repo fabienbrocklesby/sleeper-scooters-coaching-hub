@@ -62,6 +62,7 @@ export const friendGroupRequests = pgTable('friend_group_requests', {
   preferredDate: date('preferred_date').notNull(),
   preferredTime: time('preferred_time').notNull(),
   shareCode: varchar('share_code', { length: 12 }).notNull().unique(),
+  manageToken: varchar('manage_token', { length: 32 }).notNull().unique(),
   status: varchar('status', { length: 20 }).notNull().default('pending'),
   groupLessonId: uuid('group_lesson_id'), // no .references() — breaks circular dep with groupLessons; app maintains this link
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
@@ -76,6 +77,14 @@ export const friendGroupSignups = pgTable('friend_group_signups', {
   childName: varchar('child_name', { length: 255 }).notNull(),
   childAge: smallint('child_age'),
   notes: text('notes'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+})
+
+export const friendGroupInvites = pgTable('friend_group_invites', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  requestId: uuid('request_id').references(() => friendGroupRequests.id, { onDelete: 'cascade' }).notNull(),
+  email: varchar('email', { length: 255 }).notNull(),
+  joinedAt: timestamp('joined_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 })
 
