@@ -6,7 +6,7 @@
   let submitting = $state(false)
 </script>
 
-<svelte:head><title>Login — Sleeper Coaching</title></svelte:head>
+<svelte:head><title>Login | Sleeper Coaching</title></svelte:head>
 
 <div class="login-page">
   <div class="login-card">

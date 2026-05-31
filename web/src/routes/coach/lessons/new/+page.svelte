@@ -7,7 +7,7 @@
   let loading = $state(false)
 </script>
 
-<svelte:head><title>New Group Lesson — Sleeper Coaching</title></svelte:head>
+<svelte:head><title>New Group Lesson | Sleeper Coaching</title></svelte:head>
 
 <div class="page-header">
   <h1>New Group Lesson</h1>

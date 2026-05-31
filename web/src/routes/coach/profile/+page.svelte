@@ -13,7 +13,7 @@
   let specialtiesDisplay = $derived((profile.specialties ?? []).join(', '))
 </script>
 
-<svelte:head><title>Profile — Sleeper Coaching</title></svelte:head>
+<svelte:head><title>Profile | Sleeper Coaching</title></svelte:head>
 
 <div class="page-header">
   <h1>Profile</h1>
@@ -101,7 +101,7 @@
         id="specialties"
         name="specialties"
         type="text"
-        placeholder="e.g. Beginner, Freestyle, Street — comma separated"
+        placeholder="e.g. Beginner, Freestyle, Street (comma separated)"
         value={specialtiesDisplay}
       />
       <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 4px;">
@@ -118,7 +118,7 @@
           style="width: auto;"
           checked={profile.isActive}
         />
-        <span>Active — visible to parents booking sessions</span>
+        <span>Active: visible to parents booking sessions</span>
       </label>
     </div>
 

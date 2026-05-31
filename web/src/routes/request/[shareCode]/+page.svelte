@@ -8,7 +8,7 @@
   let isAdult = $state(true)
 </script>
 
-<svelte:head><title>Friend Group Request — Sleeper Coaching</title></svelte:head>
+<svelte:head><title>Friend Group Request | Sleeper Coaching</title></svelte:head>
 
 <div class="request-page">
   {#if data.error || !data.request}
@@ -35,7 +35,7 @@
         {:else}
           <span class="park-name">{req.city}</span>
         {/if}
-        <span class="datetime">{dateStr}, {timeDisplay} – {endTime}</span>
+        <span class="datetime">{dateStr}, {timeDisplay} to {endTime}</span>
       </div>
 
       <div class="status-bar">
@@ -73,7 +73,7 @@
     {#if req.status === 'pending' || req.status === 'approved'}
       <div class="share-section">
         <h2>Share this with your friends</h2>
-        <p>Send this link to other parents — they can sign up below.</p>
+        <p>Send this link to other parents. They can sign up below.</p>
         <div class="share-url">
           <input type="text" readonly value={page.url.href} />
         </div>
@@ -85,7 +85,7 @@
         {#if form?.joined}
           <div class="alert alert-success">
             {#if req.status === 'approved'}
-              Check your email — we've sent you a payment link to confirm your spot.
+              Check your email. We've sent you a payment link to confirm your spot.
             {:else}
               You're in! Share the link above with the other parents to fill the group.
             {/if}

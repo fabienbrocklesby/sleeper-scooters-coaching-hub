@@ -16,7 +16,7 @@
   }
 </script>
 
-<svelte:head><title>Manage Group Session — Sleeper Coaching</title></svelte:head>
+<svelte:head><title>Manage Group Session | Sleeper Coaching</title></svelte:head>
 
 <div class="manage-page">
   {#if data.error || !data.manage}
@@ -44,7 +44,7 @@
         {:else}
           <span class="meta-sep">·</span><span class="park-name">{req.city}</span>
         {/if}
-        <span class="meta-sep">·</span><span class="datetime">{dateStr}, {timeDisplay} – {endTime}</span>
+        <span class="meta-sep">·</span><span class="datetime">{dateStr}, {timeDisplay} to {endTime}</span>
       </div>
       <div class="status-row">
         {#if req.status === 'pending'}
@@ -113,7 +113,7 @@
               {req.minParticipants - req.signups.length} more {req.minParticipants - req.signups.length === 1 ? 'person' : 'people'} needed before the coach can approve.
             </p>
           {:else}
-            <p class="gap-note success">Group is big enough — the coach can now approve this session.</p>
+            <p class="gap-note success">Group is big enough. The coach can now approve this session.</p>
           {/if}
         {:else if req.status === 'approved'}
           {@const paidCount = req.signups.filter(s => s.bookingStatus === 'confirmed').length}

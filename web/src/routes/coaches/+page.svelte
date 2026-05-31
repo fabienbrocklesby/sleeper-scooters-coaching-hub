@@ -24,7 +24,7 @@
 </script>
 
 <svelte:head>
-  <title>Find a coach — Sleeper Coaching</title>
+  <title>Find a Coach | Sleeper Coaching</title>
   <meta name="description" content="Browse sponsored Sleeper riders coaching near you. Book a private or group session." />
 </svelte:head>
 
@@ -74,7 +74,7 @@
       </div>
     {:else}
       <div class="empty-state">
-        <p>No coaches available yet — check back soon.</p>
+        <p>No coaches available yet. Check back soon.</p>
       </div>
     {/if}
   </div>

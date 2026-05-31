@@ -32,7 +32,7 @@
   }
 </script>
 
-<svelte:head><title>Crew Requests — Sleeper Coaching</title></svelte:head>
+<svelte:head><title>Crew Requests | Sleeper Coaching</title></svelte:head>
 
 <div class="page-header">
   <h1>Crew Requests</h1>
@@ -44,7 +44,7 @@
 {/if}
 {#if form?.success}
   <div class="alert alert-success" style="margin-bottom: 16px;">
-    {form.success === 'approved' ? 'Request approved — group lesson created.' : 'Request rejected.'}
+    {form.success === 'approved' ? 'Request approved. Group lesson created.' : 'Request rejected.'}
   </div>
 {/if}
 

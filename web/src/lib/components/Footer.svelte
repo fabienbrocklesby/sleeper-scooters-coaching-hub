@@ -34,17 +34,22 @@
         </li>
         <li>
           <a href="https://sleeperscooters.co.nz/products/sleeper-v2-4-5-wide-pre-order-special" target="_blank" rel="noopener">
-            Holey Moley V2 — $249
+            Holey Moley V2 · $249
           </a>
         </li>
         <li>
           <a href="https://sleeperscooters.co.nz/products/bullet-5-wide-deck-pre-order-special" target="_blank" rel="noopener">
-            Bullet 5 Wide — $349
+            Bullet 5 Wide · $349
           </a>
         </li>
         <li>
           <a href="https://sleeperscooters.co.nz/collections/decks" target="_blank" rel="noopener">
-            All decks
+            Shop decks
+          </a>
+        </li>
+        <li>
+          <a href="https://sleeperscooters.co.nz/collections/all" target="_blank" rel="noopener">
+            Parts and more
           </a>
         </li>
       </ul>
@@ -85,9 +90,7 @@
     transition: opacity var(--dur-fast) ease;
   }
 
-  .footer-logo:hover {
-    opacity: 0.7;
-  }
+  .footer-logo:hover { opacity: 0.7; }
 
   .footer-logo-img {
     height: 22px;
@@ -109,11 +112,10 @@
     color: var(--color-accent);
     font-weight: 600;
     transition: opacity var(--dur-fast) ease;
+    align-self: flex-start;
   }
 
-  .footer-main-link:hover {
-    opacity: 0.8;
-  }
+  .footer-main-link:hover { opacity: 0.8; }
 
   .footer-main-link svg {
     width: 12px;
@@ -144,9 +146,7 @@
     line-height: 1;
   }
 
-  .footer-col a:hover {
-    color: var(--color-text);
-  }
+  .footer-col a:hover { color: var(--color-text); }
 
   .footer-bottom {
     max-width: 1100px;
@@ -175,9 +175,7 @@
     transition: color var(--dur-fast) ease;
   }
 
-  .footer-bottom-link:hover {
-    color: var(--color-text-muted);
-  }
+  .footer-bottom-link:hover { color: var(--color-text-muted); }
 
   @media (max-width: 768px) {
     .footer-inner {

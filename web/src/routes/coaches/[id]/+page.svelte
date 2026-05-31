@@ -71,7 +71,7 @@
     const dayStr = d.toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long' })
     const [h] = slot.split(':').map(Number)
     const endSlot = `${String(h + 1).padStart(2, '0')}:00`
-    return `${dayStr}, ${slot} – ${endSlot}`
+    return `${dayStr}, ${slot} to ${endSlot}`
   }
 
   let fgSelectedDate = $state<string | null>(null)
@@ -159,7 +159,7 @@
 </script>
 
 <svelte:head>
-  <title>{coach.name} — Sleeper Coaching</title>
+  <title>{coach.name} | Sleeper Coaching</title>
 </svelte:head>
 
 <PublicNav />
@@ -339,7 +339,7 @@
           <div class="form-section">
             <button class="back-btn" onclick={resetFgBooking}>← Change time</button>
             <div class="fg-summary">
-              <div class="fg-when">{dayStr}, {fgSelectedSlot} – {fgEndSlot}</div>
+              <div class="fg-when">{dayStr}, {fgSelectedSlot} to {fgEndSlot}</div>
               {#if fgSelectedPark}<div class="fg-park">{fgSelectedPark.name}</div>{/if}
             </div>
             <p class="fg-hint">Fill in your details. You'll get a shareable link so your friends can sign up too. Once enough people are in, the coach will review and approve.</p>

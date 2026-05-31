@@ -28,7 +28,7 @@
   }
 </script>
 
-<svelte:head><title>Sessions — Sleeper Coaching</title></svelte:head>
+<svelte:head><title>Sessions | Sleeper Coaching</title></svelte:head>
 
 <div class="page-header">
   <div class="header-row">

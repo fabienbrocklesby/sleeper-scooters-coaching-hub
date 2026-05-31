@@ -1,11 +1,20 @@
 <script lang="ts">
+  import { onMount } from 'svelte'
   import PublicNav from '$lib/components/PublicNav.svelte'
   import { reveal } from '$lib/actions/reveal.js'
+
+  let tickerTrack: HTMLDivElement
+
+  onMount(() => {
+    if (tickerTrack) {
+      tickerTrack.innerHTML = tickerTrack.innerHTML + tickerTrack.innerHTML
+    }
+  })
 </script>
 
 <svelte:head>
-  <title>Sleeper Coaching — Train with the Sleeper team</title>
-  <meta name="description" content="Aotearoa's first pro scooter coaching platform. Train with sponsored Sleeper athletes at real parks across NZ. Private sessions, group sessions, book with your crew." />
+  <title>Sleeper Coaching: Train with NZ's best riders</title>
+  <meta name="description" content="Aotearoa's first pro scooter coaching platform. Coached by NZ's best riders. Private sessions, group sessions, or book it out for your crew." />
 </svelte:head>
 
 <PublicNav />
@@ -19,47 +28,33 @@
       <div class="hero-overlay"></div>
     </div>
     <div class="hero-inner">
-      <div class="hero-badge">AOTEAROA · SLEEPER COACHING</div>
-      <h1>Train with the people<br />who built NZ scootering.</h1>
+      <div class="hero-badge">SLEEPER COACHING · AOTEAROA NZ</div>
+      <h1>Coached by NZ's<br />best riders.</h1>
       <p class="hero-sub">
-        Coached by actual Sleeper athletes. Private sessions, group sessions, or lock it in for your crew — all over Aotearoa.
+        Private sessions, group sessions, or lock in a session for your crew. All over Aotearoa.
       </p>
       <div class="hero-actions">
-        <a href="/coaches" class="btn btn-primary hero-cta">Find a coach near you</a>
-        <a href="/about" class="btn btn-ghost hero-secondary">Learn more</a>
+        <a href="/coaches" class="btn hero-cta">Find a coach near you</a>
+        <a href="/about" class="btn hero-secondary">Learn more</a>
       </div>
       <div class="trust-strip">
-        <span>FRS Nationals</span>
+        <span>Nationally ranked riders</span>
         <span class="dot" aria-hidden="true">·</span>
-        <span>WorldSkate Oceania</span>
+        <span>World Championship experience</span>
         <span class="dot" aria-hidden="true">·</span>
-        <span>NZ champion riders</span>
-        <span class="dot" aria-hidden="true">·</span>
-        <span>Real parks</span>
+        <span>Overseas competitors</span>
       </div>
     </div>
   </section>
 
   <!-- Ticker -->
   <div class="ticker-wrap" aria-hidden="true">
-    <div class="ticker-track">
+    <div class="ticker-track" bind:this={tickerTrack}>
       <span class="ticker-item">SLEEPER ATHLETES</span>
       <span class="ticker-sep">·</span>
       <span class="ticker-item">FRS NATIONALS</span>
       <span class="ticker-sep">·</span>
-      <span class="ticker-item">WORLDSKATE OCEANIA</span>
-      <span class="ticker-sep">·</span>
-      <span class="ticker-item">AOTEAROA NZ</span>
-      <span class="ticker-sep">·</span>
-      <span class="ticker-item">THE REAL SCENE</span>
-      <span class="ticker-sep">·</span>
-      <span class="ticker-item">RIDE THE DREAM</span>
-      <span class="ticker-sep">·</span>
-      <span class="ticker-item">SLEEPER ATHLETES</span>
-      <span class="ticker-sep">·</span>
-      <span class="ticker-item">FRS NATIONALS</span>
-      <span class="ticker-sep">·</span>
-      <span class="ticker-item">WORLDSKATE OCEANIA</span>
+      <span class="ticker-item">WORLDSKATE WORLD CHAMPS</span>
       <span class="ticker-sep">·</span>
       <span class="ticker-item">AOTEAROA NZ</span>
       <span class="ticker-sep">·</span>
@@ -75,10 +70,10 @@
     <div class="statement-inner" use:reveal>
       <div class="overline">SLEEPER COACHING</div>
       <p class="statement-quote">
-        Not a lesson.<br />A session with someone who actually rides.
+        Not just any rider<br />gets to coach here.
       </p>
       <p class="statement-body">
-        Every coach on this platform is a sponsored Sleeper athlete. They've competed at FRS Nationals, trained at the top level in NZ, and they know what it actually takes to progress. This is not PE class.
+        We only accept riders who are genuinely exceptional. Nationally ranked, internationally experienced, capable of progressing your riding at any level. The application process is proper and we turn plenty of people away.
       </p>
     </div>
   </section>
@@ -91,35 +86,35 @@
         <h2 class="sessions-title">Pick your session.</h2>
       </div>
       <div class="sessions-grid">
-        <div class="session-card card-lift" use:reveal={{ delay: 0 }}>
+        <div class="session-card" use:reveal={{ delay: 0 }}>
           <div class="session-tag">Private</div>
           <h3>Just you and your coach.</h3>
           <p>One on one at your local park. Your tricks, your goals, your pace. The fastest way to actually get better.</p>
           <a href="/coaches" class="session-link">
             Book a private session
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="link-arrow">
               <path d="M3 8h10M9 4l4 4-4 4"/>
             </svg>
           </a>
         </div>
-        <div class="session-card card-lift" use:reveal={{ delay: 100 }}>
+        <div class="session-card" use:reveal={{ delay: 100 }}>
           <div class="session-tag session-tag-group">Group</div>
           <h3>A few spots, a proper session.</h3>
           <p>Small groups up to 8 riders. Learn alongside others, get coached on the same runs, see what actually works.</p>
           <a href="/coaches" class="session-link">
             Find group sessions
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="link-arrow">
               <path d="M3 8h10M9 4l4 4-4 4"/>
             </svg>
           </a>
         </div>
-        <div class="session-card card-lift session-card-accent" use:reveal={{ delay: 200 }}>
+        <div class="session-card session-card-crew" use:reveal={{ delay: 200 }}>
           <div class="session-tag session-tag-crew">Friend group</div>
           <h3>Your crew, your session.</h3>
           <p>Lock in a spot, share a link with your mates, everyone pays separately. You all show up together.</p>
-          <a href="/coaches" class="session-link">
+          <a href="/coaches" class="session-link session-link-crew">
             Book for your crew
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="link-arrow">
               <path d="M3 8h10M9 4l4 4-4 4"/>
             </svg>
           </a>
@@ -163,7 +158,7 @@
       </div>
       <div class="photos-grid">
         <div class="photo-main" use:reveal={{ delay: 0 }}>
-          <img src="/photo-session.webp" alt="Riders at a NZ skatepark session" loading="lazy" />
+          <img src="/photo-session.jpeg" alt="Riders at a NZ skatepark" loading="lazy" />
         </div>
         <div class="photo-stack">
           <div class="photo-card" use:reveal={{ delay: 80 }}>
@@ -179,44 +174,59 @@
 
   <!-- Bigger picture -->
   <section class="future-section">
-    <div class="future-inner" use:reveal>
-      <div class="overline">JUST THE START</div>
-      <h2>Coaching first.<br />Everything else next.</h2>
-      <p>
-        Sleeper Coaching is part of something bigger for NZ scootering. Events, competitions, training camps — we're building the infrastructure for this scene to grow properly. If you're booking now, you're in early. That matters.
-      </p>
-      <a href="/about" class="btn btn-outline future-link">Learn what's coming</a>
+    <div class="container">
+      <div class="future-inner" use:reveal>
+        <div class="overline">JUST THE START</div>
+        <h2>Coaching first.<br />Everything else next.</h2>
+        <p>
+          Sleeper Coaching is part of something bigger for NZ scootering. Events, competitions, training camps. We're building the infrastructure for this scene to grow properly. If you're booking now, you're in early. That matters.
+        </p>
+        <a href="/about" class="btn btn-outline future-link">Learn what's coming</a>
+      </div>
     </div>
   </section>
 
-  <!-- Deck cross-link -->
-  <section class="decks-section">
+  <!-- Products cross-link -->
+  <section class="products-section">
     <div class="container">
-      <div class="decks-inner" use:reveal>
-        <div class="decks-text">
+      <div class="products-inner" use:reveal>
+        <div class="products-text">
           <div class="overline">SLEEPER SCOOTERS</div>
           <h2>Ride Sleeper.<br />Train Sleeper.</h2>
           <p>
-            The same brand that makes the decks now runs the coaching. Two decks — the Holey Moley V2 and the Bullet 5 Wide — designed and tested by the team coaching here.
+            Two decks, parts, and a lot more in the works. The Holey Moley V2 and the Bullet 5 Wide are the flagships right now. Designed and tested by the same people coaching here.
           </p>
-          <a href="https://sleeperscooters.co.nz/collections/decks" target="_blank" rel="noopener" class="decks-browse">
-            Browse all decks
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4"/>
+          <a href="https://sleeperscooters.co.nz" target="_blank" rel="noopener" class="products-browse">
+            Visit sleeperscooters.co.nz
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 3H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3"/>
+              <path d="M10 2h4v4"/>
+              <path d="M14 2 8 8"/>
             </svg>
           </a>
         </div>
-        <div class="decks-cards">
-          <a href="https://sleeperscooters.co.nz/products/sleeper-v2-4-5-wide-pre-order-special" target="_blank" rel="noopener" class="deck-card card-lift">
-            <div class="deck-name">Holey Moley V2</div>
-            <div class="deck-sub">4.5" · Park and hybrid</div>
+        <div class="deck-cards">
+          <a href="https://sleeperscooters.co.nz/products/sleeper-v2-4-5-wide-pre-order-special" target="_blank" rel="noopener" class="deck-card">
+            <div class="deck-info">
+              <div class="deck-name">Holey Moley V2</div>
+              <div class="deck-sub">4.5" · Park and hybrid</div>
+            </div>
             <div class="deck-price">$249</div>
             <span class="deck-arrow" aria-hidden="true">→</span>
           </a>
-          <a href="https://sleeperscooters.co.nz/products/bullet-5-wide-deck-pre-order-special" target="_blank" rel="noopener" class="deck-card card-lift">
-            <div class="deck-name">Bullet 5 Wide</div>
-            <div class="deck-sub">5" · Park speed and swing</div>
+          <a href="https://sleeperscooters.co.nz/products/bullet-5-wide-deck-pre-order-special" target="_blank" rel="noopener" class="deck-card">
+            <div class="deck-info">
+              <div class="deck-name">Bullet 5 Wide</div>
+              <div class="deck-sub">5" · Park speed and swing</div>
+            </div>
             <div class="deck-price">$349</div>
+            <span class="deck-arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="https://sleeperscooters.co.nz/collections/all" target="_blank" rel="noopener" class="deck-card deck-card-ghost">
+            <div class="deck-info">
+              <div class="deck-name">Parts and more</div>
+              <div class="deck-sub">All products</div>
+            </div>
             <span class="deck-arrow" aria-hidden="true">→</span>
           </a>
         </div>
@@ -228,7 +238,7 @@
   <section class="cta-section">
     <div class="cta-inner" use:reveal>
       <h2>Ready to actually get better?</h2>
-      <p>Sessions available across Aotearoa — find a coach near you today.</p>
+      <p>Sessions available across Aotearoa. Find a coach near you today.</p>
       <a href="/coaches" class="btn-cta">Find a coach near you</a>
       <div class="cta-cities">Nelson · Auckland · Wellington · Christchurch · Dunedin · More cities coming</div>
     </div>
@@ -260,8 +270,9 @@
     height: 100%;
     object-fit: cover;
     object-position: center 30%;
-    transform: scale(1.03);
-    transition: transform 8s ease;
+    transform: scale(1.04);
+    transition: transform 10s ease;
+    outline: none;
   }
 
   .hero:hover .hero-photo {
@@ -272,7 +283,7 @@
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(to bottom, rgba(10,10,10,0.35) 0%, rgba(10,10,10,0.55) 50%, rgba(10,10,10,0.92) 100%),
+      linear-gradient(to bottom, rgba(10,10,10,0.3) 0%, rgba(10,10,10,0.55) 50%, rgba(10,10,10,0.92) 100%),
       linear-gradient(to right, rgba(10,10,10,0.4) 0%, transparent 60%);
   }
 
@@ -294,20 +305,20 @@
     display: inline-flex;
     align-items: center;
     padding: 5px 16px;
-    border: 1px solid rgba(240, 240, 240, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 999px;
     font-size: var(--text-xs);
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(240, 240, 240, 0.9);
+    color: rgba(255, 255, 255, 0.85);
     margin-bottom: 36px;
-    background: rgba(240, 240, 240, 0.08);
+    background: rgba(255, 255, 255, 0.07);
     animation: hero-rise 600ms cubic-bezier(0.19, 1, 0.22, 1) 80ms both;
   }
 
   .hero h1 {
-    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    font-size: clamp(3rem, 9vw, 6rem);
     font-weight: 900;
     line-height: 1.0;
     letter-spacing: -0.04em;
@@ -319,8 +330,8 @@
 
   .hero-sub {
     font-size: var(--text-lg);
-    color: rgba(240, 240, 240, 0.85);
-    max-width: 540px;
+    color: rgba(255, 255, 255, 0.8);
+    max-width: 500px;
     margin: 0 auto 40px;
     line-height: 1.7;
     animation: hero-rise 600ms cubic-bezier(0.19, 1, 0.22, 1) 360ms both;
@@ -336,24 +347,65 @@
   }
 
   .hero-cta {
+    background: var(--color-accent);
+    color: #fff;
     font-size: var(--text-base);
+    font-weight: 700;
     padding: 16px 40px;
     border-radius: var(--radius);
-    box-shadow: 0 4px 20px rgba(192, 57, 43, 0.4);
+    border: none;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) ease,
+      transform var(--dur-base) var(--ease-standard),
+      box-shadow var(--dur-base) ease;
+    box-shadow: 0 4px 20px rgba(192, 57, 43, 0.45);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .hero-cta:hover {
+    background: var(--color-accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(192, 57, 43, 0.55);
+  }
+
+  .hero-cta:active {
+    transform: scale(0.96);
+    box-shadow: none;
+    transition-duration: 80ms;
   }
 
   .hero-secondary {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
     font-size: var(--text-base);
+    font-weight: 600;
     padding: 16px 28px;
     border-radius: var(--radius);
-    border-color: rgba(240, 240, 240, 0.25);
-    color: rgba(240, 240, 240, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    transition:
+      border-color var(--dur-fast) ease,
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease,
+      transform var(--dur-base) var(--ease-standard);
   }
 
   .hero-secondary:hover {
-    border-color: rgba(240, 240, 240, 0.5);
+    border-color: rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.08);
     color: #fff;
-    background: rgba(240, 240, 240, 0.08);
+    transform: translateY(-1px);
+  }
+
+  .hero-secondary:active {
+    transform: scale(0.96);
+    transition-duration: 80ms;
   }
 
   .trust-strip {
@@ -364,11 +416,11 @@
     gap: 12px;
     margin-top: 36px;
     font-size: var(--text-sm);
-    color: rgba(240, 240, 240, 0.55);
+    color: rgba(255, 255, 255, 0.45);
     animation: hero-rise 500ms cubic-bezier(0.19, 1, 0.22, 1) 580ms both;
   }
 
-  .dot { color: rgba(240, 240, 240, 0.25); }
+  .dot { color: rgba(255, 255, 255, 0.2); }
 
   /* ---- Ticker ---- */
   .ticker-wrap {
@@ -385,12 +437,12 @@
   }
 
   .ticker-track {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 20px;
-    width: max-content;
-    animation: ticker-scroll 28s linear infinite;
+    gap: 28px;
     white-space: nowrap;
+    will-change: transform;
+    animation: ticker-scroll 34s linear infinite;
   }
 
   .ticker-item {
@@ -399,12 +451,14 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--color-text-dim);
+    flex-shrink: 0;
   }
 
   .ticker-sep {
     color: var(--color-accent);
     font-size: var(--text-xs);
-    opacity: 0.6;
+    opacity: 0.5;
+    flex-shrink: 0;
   }
 
   /* ---- Statement ---- */
@@ -429,10 +483,10 @@
   }
 
   .statement-quote {
-    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-size: clamp(1.8rem, 4.5vw, 3rem);
     font-weight: 900;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
     color: var(--color-text);
     margin-bottom: 28px;
   }
@@ -483,11 +537,44 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+    /* Explicit transitions — every property named */
+    transition:
+      transform 300ms cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 200ms ease,
+      background-color 200ms ease;
   }
 
-  .session-card-accent {
-    background: rgba(192, 57, 43, 0.06);
-    border-color: rgba(192, 57, 43, 0.2);
+  .session-card:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      0 16px 48px rgba(0, 0, 0, 0.5),
+      0 4px 16px rgba(0, 0, 0, 0.3);
+    border-color: rgba(192, 57, 43, 0.4);
+    background: var(--color-surface-2);
+  }
+
+  .session-card:hover .session-link {
+    color: var(--color-accent);
+  }
+
+  .session-card:hover .link-arrow {
+    transform: translateX(4px);
+  }
+
+  .session-card:active {
+    transform: translateY(-2px) scale(0.99);
+    transition-duration: 80ms;
+  }
+
+  .session-card-crew {
+    background: rgba(192, 57, 43, 0.05);
+    border-color: rgba(192, 57, 43, 0.18);
+  }
+
+  .session-card-crew:hover {
+    background: rgba(192, 57, 43, 0.09);
+    border-color: rgba(192, 57, 43, 0.5);
   }
 
   .session-tag {
@@ -503,10 +590,18 @@
     color: var(--color-text-muted);
     align-self: flex-start;
     border: 1px solid var(--color-border);
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  .session-card:hover .session-tag {
+    border-color: rgba(192, 57, 43, 0.25);
   }
 
   .session-tag-group {
-    background: rgba(34, 197, 94, 0.08);
+    background: rgba(34, 197, 94, 0.07);
     color: var(--color-success);
     border-color: rgba(34, 197, 94, 0.2);
   }
@@ -523,6 +618,11 @@
     color: var(--color-text);
     letter-spacing: -0.02em;
     line-height: 1.2;
+    transition: color 200ms ease;
+  }
+
+  .session-card:hover h3 {
+    color: #fff;
   }
 
   .session-card p {
@@ -530,6 +630,7 @@
     color: var(--color-text-muted);
     line-height: 1.7;
     flex: 1;
+    transition: color 200ms ease;
   }
 
   .session-link {
@@ -538,23 +639,26 @@
     gap: 6px;
     font-size: var(--text-sm);
     font-weight: 600;
-    color: var(--color-accent);
-    transition:
-      gap var(--dur-fast) ease,
-      opacity var(--dur-fast) ease;
+    color: var(--color-text-dim);
     align-self: flex-start;
     margin-top: auto;
+    transition: color 200ms ease;
   }
 
-  .session-link svg {
+  .session-link-crew {
+    color: var(--color-accent);
+    opacity: 0.8;
+  }
+
+  .session-card:hover .session-link-crew {
+    opacity: 1;
+  }
+
+  .link-arrow {
     width: 14px;
     height: 14px;
     flex-shrink: 0;
-    transition: transform var(--dur-fast) ease;
-  }
-
-  .session-link:hover svg {
-    transform: translateX(3px);
+    transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   /* ---- How it works ---- */
@@ -635,9 +739,9 @@
 
   .photos-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.2fr 1fr;
     gap: 16px;
-    height: 520px;
+    min-height: 480px;
   }
 
   .photo-main {
@@ -650,11 +754,14 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 600ms var(--ease-standard);
+    object-position: center;
+    display: block;
+    transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1);
+    outline: 1px solid rgba(255,255,255,0.04);
   }
 
   .photo-main:hover img {
-    transform: scale(1.03);
+    transform: scale(1.04);
   }
 
   .photo-stack {
@@ -675,29 +782,27 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 600ms var(--ease-standard);
+    display: block;
+    transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1);
+    outline: 1px solid rgba(255,255,255,0.04);
   }
 
   .photo-card:hover img {
-    transform: scale(1.04);
+    transform: scale(1.05);
   }
 
   /* ---- Future section ---- */
   .future-section {
-    padding: 120px 24px;
+    padding: 100px 0;
+    background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
-    background:
-      radial-gradient(ellipse 60% 80% at 50% 50%, rgba(192, 57, 43, 0.07) 0%, transparent 70%),
-      var(--color-bg);
   }
 
   .future-inner {
-    max-width: 680px;
-    margin: 0 auto;
-    text-align: center;
+    max-width: 620px;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: 24px;
   }
 
@@ -713,35 +818,49 @@
     font-size: var(--text-base);
     color: var(--color-text-muted);
     line-height: 1.75;
-    max-width: 520px;
+    max-width: 500px;
   }
 
   .future-link {
     font-size: var(--text-sm);
     padding: 12px 28px;
     margin-top: 4px;
+    transition:
+      background-color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease,
+      color var(--dur-fast) ease,
+      transform var(--dur-base) var(--ease-standard);
   }
 
-  /* ---- Decks section ---- */
-  .decks-section {
+  .future-link:hover {
+    transform: translateY(-1px);
+  }
+
+  .future-link:active {
+    transform: scale(0.96);
+    transition-duration: 80ms;
+  }
+
+  /* ---- Products section ---- */
+  .products-section {
     padding: 100px 0;
     border-bottom: 1px solid var(--color-border);
   }
 
-  .decks-inner {
+  .products-inner {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 64px;
     align-items: center;
   }
 
-  .decks-text {
+  .products-text {
     display: flex;
     flex-direction: column;
     gap: 20px;
   }
 
-  .decks-text h2 {
+  .products-text h2 {
     font-size: clamp(1.8rem, 4vw, 2.6rem);
     font-weight: 900;
     letter-spacing: -0.03em;
@@ -749,72 +868,104 @@
     line-height: 1.1;
   }
 
-  .decks-text p {
+  .products-text p {
     font-size: var(--text-base);
     color: var(--color-text-muted);
     line-height: 1.7;
   }
 
-  .decks-browse {
+  .products-browse {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font-size: var(--text-sm);
     font-weight: 600;
     color: var(--color-text-muted);
-    transition:
-      color var(--dur-fast) ease;
     align-self: flex-start;
+    transition:
+      color var(--dur-fast) ease,
+      gap var(--dur-fast) ease;
   }
 
-  .decks-browse svg {
-    width: 14px;
-    height: 14px;
+  .products-browse svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
     transition: transform var(--dur-fast) ease;
   }
 
-  .decks-browse:hover {
+  .products-browse:hover {
     color: var(--color-text);
   }
 
-  .decks-browse:hover svg {
-    transform: translateX(3px);
+  .products-browse:hover svg {
+    transform: translate(2px, -2px);
   }
 
-  .decks-cards {
+  .deck-cards {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
   }
 
   .deck-card {
-    position: relative;
     display: flex;
     align-items: center;
     gap: 16px;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    padding: 24px 28px;
+    padding: 20px 24px;
     text-decoration: none;
+    transition:
+      border-color 220ms ease,
+      background-color 220ms ease,
+      transform 280ms cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 280ms ease;
+  }
+
+  .deck-card:hover {
+    border-color: rgba(192, 57, 43, 0.4);
+    background: var(--color-surface-2);
+    transform: translateX(4px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .deck-card:active {
+    transform: translateX(2px) scale(0.99);
+    transition-duration: 80ms;
+  }
+
+  .deck-card-ghost {
+    background: transparent;
+    border-color: rgba(240, 240, 240, 0.06);
+  }
+
+  .deck-card-ghost:hover {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+  }
+
+  .deck-info {
+    flex: 1;
+    min-width: 0;
   }
 
   .deck-name {
-    font-size: var(--text-base);
-    font-weight: 800;
+    font-size: var(--text-sm);
+    font-weight: 700;
     color: var(--color-text);
-    letter-spacing: -0.02em;
-    flex: 1;
+    letter-spacing: -0.01em;
   }
 
   .deck-sub {
     font-size: var(--text-xs);
     color: var(--color-text-dim);
-    margin-top: 4px;
+    margin-top: 3px;
   }
 
   .deck-price {
-    font-size: var(--text-lg);
+    font-size: var(--text-base);
     font-weight: 800;
     color: var(--color-accent);
     letter-spacing: -0.02em;
@@ -823,12 +974,12 @@
   }
 
   .deck-arrow {
-    font-size: var(--text-lg);
+    font-size: var(--text-base);
     color: var(--color-text-dim);
     flex-shrink: 0;
     transition:
-      transform var(--dur-fast) ease,
-      color var(--dur-fast) ease;
+      transform 220ms cubic-bezier(0.4, 0, 0.2, 1),
+      color 200ms ease;
   }
 
   .deck-card:hover .deck-arrow {
@@ -878,13 +1029,13 @@
     padding: 18px 52px;
     border-radius: var(--radius);
     font-weight: 700;
+    text-decoration: none;
+    user-select: none;
+    box-shadow: 0 4px 20px rgba(192, 57, 43, 0.35);
     transition:
       background-color var(--dur-fast) ease,
       transform var(--dur-base) var(--ease-standard),
       box-shadow var(--dur-base) ease;
-    text-decoration: none;
-    user-select: none;
-    box-shadow: 0 4px 20px rgba(192, 57, 43, 0.35);
   }
 
   .btn-cta:hover {
@@ -896,6 +1047,7 @@
   .btn-cta:active {
     transform: scale(0.96);
     box-shadow: none;
+    transition-duration: 80ms;
   }
 
   .cta-cities {
@@ -907,7 +1059,7 @@
 
   /* ---- Responsive ---- */
   @media (max-width: 900px) {
-    .decks-inner {
+    .products-inner {
       grid-template-columns: 1fr;
       gap: 40px;
     }
@@ -920,16 +1072,16 @@
 
     .photos-grid {
       grid-template-columns: 1fr;
-      height: auto;
+      min-height: auto;
     }
 
     .photo-main {
-      height: 320px;
+      height: 300px;
     }
 
     .photo-stack {
       flex-direction: row;
-      height: 220px;
+      height: 200px;
     }
 
     .how-steps {
@@ -944,10 +1096,6 @@
     .how-step {
       text-align: left;
     }
-
-    .step-num {
-      font-size: 2rem;
-    }
   }
 
   @media (max-width: 480px) {
@@ -955,8 +1103,7 @@
       padding: 120px 16px 80px;
     }
 
-    .statement-section,
-    .future-section {
+    .statement-section {
       padding: 80px 16px;
     }
 
@@ -966,24 +1113,18 @@
     }
 
     .photo-card {
-      height: 200px;
+      height: 180px;
       flex: none;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero-badge,
-    .hero h1,
-    .hero-sub,
-    .hero-actions,
-    .trust-strip {
+    .hero-badge, .hero h1, .hero-sub, .hero-actions, .trust-strip {
       animation: none;
     }
-
     .ticker-track {
       animation: none;
     }
-
     .hero-photo {
       transition: none;
     }

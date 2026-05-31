@@ -4,8 +4,8 @@
 </script>
 
 <svelte:head>
-  <title>About — Sleeper Coaching</title>
-  <meta name="description" content="Sleeper Coaching is Aotearoa's first pro scooter coaching platform, built by the same team behind NZ's only pro scooter brand. The coaching platform is just the start." />
+  <title>About Sleeper Coaching</title>
+  <meta name="description" content="Sleeper Coaching is Aotearoa's first pro scooter coaching platform, built by the same team behind NZ's only pro scooter brand. Coaching is just the start." />
 </svelte:head>
 
 <PublicNav />
@@ -39,17 +39,17 @@
         <div class="content-body" use:reveal={{ delay: 80 }}>
           <h2>Born at the same parks you ride.</h2>
           <p>
-            Sleeper Scooters started in Nelson, Aotearoa, built by people who actually ride. Not a brand dreamed up in a boardroom — built at the skatepark, tested for real, backed by riders who care about NZ scootering.
+            Sleeper Scooters started in Nelson, Aotearoa, built by people who actually ride. Not a brand dreamed up in a boardroom. Built at the skatepark, tested for real, backed by riders who care about NZ scootering.
           </p>
           <p>
-            The coaching platform is a direct extension of that. The Sleeper team coaching the next generation of NZ riders, at real parks, with real credentials. The same brand, the same people, now running sessions.
+            The coaching platform is a direct extension of that. The Sleeper team coaching the next generation of NZ riders, at real parks, with real credentials. Same brand, same people, now running sessions.
           </p>
         </div>
       </div>
     </div>
   </section>
 
-  <div class="section-divider"></div>
+  <div class="section-divider" aria-hidden="true"></div>
 
   <!-- Coaches -->
   <section class="content-section">
@@ -59,15 +59,15 @@
           <div class="overline">THE COACHES</div>
         </div>
         <div class="content-body" use:reveal={{ delay: 80 }}>
-          <h2>Sponsored athletes who coach.</h2>
+          <h2>Not everyone gets in.</h2>
           <p>
-            Every coach on Sleeper Coaching is a sponsored Sleeper athlete. They've competed at FRS Nationals and WorldSkate events. They ride the decks, they know the parks, and they can actually show you what it takes.
+            Becoming a Sleeper coach isn't something you just apply for and get. We only accept riders who are genuinely exceptional. Nationally ranked, internationally experienced, and capable of developing riders at any level.
           </p>
           <p>
-            This isn't someone who used to ride years ago, or a PE teacher with a weekend qualification. These are people who are genuinely at the top of NZ scootering right now.
+            Our coaches are Sleeper's sponsored athletes plus a select group of fully vetted riders who've passed a proper application process. The people coaching here have competed at FRS Nationals, represented NZ at WorldSkate events, placed at overseas competitions, and earned it.
           </p>
           <a href="/coaches" class="content-link">
-            See the coaches
+            See who's coaching
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 8h10M9 4l4 4-4 4"/>
             </svg>
@@ -77,7 +77,7 @@
     </div>
   </section>
 
-  <div class="section-divider"></div>
+  <div class="section-divider" aria-hidden="true"></div>
 
   <!-- Vision -->
   <section class="content-section">
@@ -93,31 +93,31 @@
           </p>
           <div class="coming-list">
             <div class="coming-item" use:reveal={{ delay: 0 }}>
-              <div class="coming-dot"></div>
+              <div class="coming-dot" aria-hidden="true"></div>
               <div>
                 <strong>Events and competitions</strong>
                 <p>Properly run NZ scooter events, ticketed through this platform.</p>
               </div>
             </div>
             <div class="coming-item" use:reveal={{ delay: 80 }}>
-              <div class="coming-dot"></div>
+              <div class="coming-dot" aria-hidden="true"></div>
               <div>
                 <strong>Training camps</strong>
                 <p>Multi-day camps with the Sleeper team, at parks across Aotearoa.</p>
               </div>
             </div>
             <div class="coming-item" use:reveal={{ delay: 160 }}>
-              <div class="coming-dot"></div>
+              <div class="coming-dot" aria-hidden="true"></div>
               <div>
                 <strong>More coaches, more cities</strong>
-                <p>More Sleeper athletes joining the platform, more regions covered.</p>
+                <p>More riders joining the platform, more regions covered.</p>
               </div>
             </div>
             <div class="coming-item" use:reveal={{ delay: 240 }}>
-              <div class="coming-dot"></div>
+              <div class="coming-dot" aria-hidden="true"></div>
               <div>
-                <strong>The NZ scooter scene, built properly</strong>
-                <p>Infrastructure for the sport to grow at every level — from your first session to nationals.</p>
+                <strong>NZ scootering, built properly</strong>
+                <p>Infrastructure for the sport to grow at every level. From your first session to nationals.</p>
               </div>
             </div>
           </div>
@@ -126,7 +126,7 @@
     </div>
   </section>
 
-  <div class="section-divider"></div>
+  <div class="section-divider" aria-hidden="true"></div>
 
   <!-- The brand -->
   <section class="content-section">
@@ -138,10 +138,10 @@
         <div class="content-body" use:reveal={{ delay: 80 }}>
           <h2>Aotearoa's only pro scooter brand.</h2>
           <p>
-            Sleeper Scooters was born in Nelson and built to be ridden seriously. Backed by the NZ scooter scene, sponsors of FRS Nationals and the WorldSkate Oceania Championship. Team riders have competed at WorldSkate World Championships and won at home.
+            Sleeper Scooters was born in Nelson and built to be ridden seriously. Backed by the NZ scooter scene, sponsors of FRS Nationals and the WorldSkate Oceania Championship. Team riders have competed at WorldSkate World Championships and won titles at home.
           </p>
           <p>
-            Two decks, both designed and refined by people who ride them. The Holey Moley V2 for park and hybrid. The Bullet 5 Wide for speed and swing. Made to be ridden hard and feel right.
+            Two decks, parts, and a lot more in the works. The Holey Moley V2 for park and hybrid. The Bullet 5 Wide for speed and swing. Made to be ridden hard and feel right.
           </p>
           <div class="deck-links">
             <a href="https://sleeperscooters.co.nz/products/sleeper-v2-4-5-wide-pre-order-special" target="_blank" rel="noopener" class="deck-link">
@@ -158,9 +158,15 @@
                 <path d="M3 8h10M9 4l4 4-4 4"/>
               </svg>
             </a>
-            <a href="https://sleeperscooters.co.nz" target="_blank" rel="noopener" class="content-link" style="margin-top: 4px;">
-              Visit sleeperscooters.co.nz
+            <a href="https://sleeperscooters.co.nz/collections/all" target="_blank" rel="noopener" class="deck-link deck-link-ghost">
+              <span class="deck-link-name">Parts and more</span>
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4"/>
+              </svg>
+            </a>
+            <a href="https://sleeperscooters.co.nz" target="_blank" rel="noopener" class="content-link" style="margin-top: 8px;">
+              Visit sleeperscooters.co.nz
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6 3H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3"/>
                 <path d="M10 2h4v4"/>
                 <path d="M14 2 8 8"/>
@@ -188,12 +194,11 @@
     min-height: 100vh;
   }
 
-  /* ---- About hero ---- */
   .about-hero {
     padding: 160px 24px 100px;
     border-bottom: 1px solid var(--color-border);
     background:
-      radial-gradient(ellipse 60% 50% at 30% 60%, rgba(192, 57, 43, 0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 30% 60%, rgba(192, 57, 43, 0.07) 0%, transparent 60%),
       var(--color-bg);
   }
 
@@ -241,10 +246,10 @@
     animation: hero-rise 600ms cubic-bezier(0.19, 1, 0.22, 1) 360ms both;
   }
 
-  /* ---- Photo banner ---- */
+  /* Photo banner */
   .photo-banner {
     position: relative;
-    height: 400px;
+    height: 380px;
     overflow: hidden;
     background: var(--color-surface-2);
   }
@@ -254,6 +259,7 @@
     height: 100%;
     object-fit: cover;
     object-position: center 40%;
+    outline: none;
   }
 
   .banner-overlay {
@@ -261,13 +267,13 @@
     inset: 0;
     background: linear-gradient(
       to bottom,
-      rgba(10,10,10,0.4) 0%,
-      rgba(10,10,10,0.1) 50%,
-      rgba(10,10,10,0.5) 100%
+      rgba(10,10,10,0.35) 0%,
+      rgba(10,10,10,0.08) 50%,
+      rgba(10,10,10,0.45) 100%
     );
   }
 
-  /* ---- Content sections ---- */
+  /* Content sections */
   .container {
     max-width: 1100px;
     margin: 0 auto;
@@ -324,16 +330,17 @@
     font-size: var(--text-sm);
     font-weight: 600;
     color: var(--color-accent);
+    margin-top: 20px;
     transition:
       gap var(--dur-fast) ease,
       opacity var(--dur-fast) ease;
-    margin-top: 20px;
   }
 
   .content-link svg {
     width: 14px;
     height: 14px;
     transition: transform var(--dur-fast) ease;
+    flex-shrink: 0;
   }
 
   .content-link:hover svg {
@@ -347,7 +354,7 @@
     margin: 0 auto;
   }
 
-  /* ---- Coming list ---- */
+  /* Coming list */
   .coming-list {
     display: flex;
     flex-direction: column;
@@ -364,10 +371,11 @@
   .coming-dot {
     width: 8px;
     height: 8px;
+    min-width: 8px;
     border-radius: 50%;
     background: var(--color-accent);
-    flex-shrink: 0;
     margin-top: 8px;
+    flex-shrink: 0;
   }
 
   .coming-item strong {
@@ -386,11 +394,11 @@
     margin: 0;
   }
 
-  /* ---- Deck links ---- */
+  /* Deck links */
   .deck-links {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     margin-top: 28px;
   }
 
@@ -402,17 +410,32 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     padding: 16px 20px;
-    transition:
-      border-color var(--dur-fast) ease,
-      background var(--dur-fast) ease,
-      transform var(--dur-base) var(--ease-standard);
     text-decoration: none;
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease,
+      transform 250ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .deck-link:hover {
     border-color: rgba(192, 57, 43, 0.4);
     background: var(--color-surface-2);
-    transform: translateX(3px);
+    transform: translateX(4px);
+  }
+
+  .deck-link:active {
+    transform: translateX(2px) scale(0.99);
+    transition-duration: 80ms;
+  }
+
+  .deck-link-ghost {
+    background: transparent;
+    border-color: rgba(240, 240, 240, 0.06);
+  }
+
+  .deck-link-ghost:hover {
+    background: var(--color-surface);
+    border-color: var(--color-border);
   }
 
   .deck-link-name {
@@ -435,8 +458,8 @@
     color: var(--color-text-dim);
     flex-shrink: 0;
     transition:
-      transform var(--dur-fast) ease,
-      color var(--dur-fast) ease;
+      transform 200ms cubic-bezier(0.4, 0, 0.2, 1),
+      color 200ms ease;
   }
 
   .deck-link:hover svg {
@@ -444,7 +467,7 @@
     color: var(--color-text-muted);
   }
 
-  /* ---- About CTA ---- */
+  /* About CTA */
   .about-cta {
     padding: 120px 24px;
     border-top: 1px solid var(--color-border);
@@ -454,7 +477,7 @@
   }
 
   .about-cta-inner {
-    max-width: 500px;
+    max-width: 480px;
     margin: 0 auto;
     text-align: center;
     display: flex;
@@ -485,14 +508,14 @@
     padding: 16px 44px;
     border-radius: var(--radius);
     font-weight: 700;
-    transition:
-      background-color var(--dur-fast) ease,
-      transform var(--dur-base) var(--ease-standard),
-      box-shadow var(--dur-base) ease;
     text-decoration: none;
     user-select: none;
     margin-top: 8px;
     box-shadow: 0 4px 20px rgba(192, 57, 43, 0.35);
+    transition:
+      background-color var(--dur-fast) ease,
+      transform var(--dur-base) var(--ease-standard),
+      box-shadow var(--dur-base) ease;
   }
 
   .btn-cta:hover {
@@ -504,38 +527,28 @@
   .btn-cta:active {
     transform: scale(0.96);
     box-shadow: none;
+    transition-duration: 80ms;
   }
 
-  /* ---- Responsive ---- */
+  /* Responsive */
   @media (max-width: 768px) {
-    .photo-banner {
-      height: 260px;
-    }
+    .photo-banner { height: 240px; }
 
     .content-grid {
       grid-template-columns: 1fr;
       gap: 16px;
     }
 
-    .content-section {
-      padding: 60px 0;
-    }
+    .content-section { padding: 60px 0; }
   }
 
   @media (max-width: 480px) {
-    .about-hero {
-      padding: 120px 16px 80px;
-    }
-
-    .about-cta {
-      padding: 80px 16px;
-    }
+    .about-hero { padding: 120px 16px 80px; }
+    .about-cta { padding: 80px 16px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero-badge,
-    .about-hero h1,
-    .hero-sub {
+    .hero-badge, .about-hero h1, .hero-sub {
       animation: none;
     }
   }

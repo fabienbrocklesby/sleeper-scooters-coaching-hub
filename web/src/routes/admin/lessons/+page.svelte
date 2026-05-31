@@ -22,7 +22,7 @@
   }
 </script>
 
-<svelte:head><title>Group Lessons — Sleeper Coaching Admin</title></svelte:head>
+<svelte:head><title>Group Lessons | Sleeper Coaching Admin</title></svelte:head>
 
 <div class="page-header">
   <h1>Group Lessons</h1>

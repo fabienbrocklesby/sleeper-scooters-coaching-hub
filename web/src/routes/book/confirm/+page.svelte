@@ -1,5 +1,5 @@
 <svelte:head>
-  <title>Booking Submitted — Sleeper Coaching</title>
+  <title>Booking Submitted | Sleeper Coaching</title>
 </svelte:head>
 
 <div class="confirm-page">

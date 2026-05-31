@@ -53,7 +53,7 @@
   }
 </script>
 
-<svelte:head><title>Coaches — Sleeper Coaching Admin</title></svelte:head>
+<svelte:head><title>Coaches | Sleeper Coaching Admin</title></svelte:head>
 
 <div class="page-header">
   <h1>Coaches</h1>
@@ -187,7 +187,7 @@
           {/if}
         </div>
         {#if pinLat !== null}
-          <p class="hint success">✓ Pin confirmed — not shown publicly</p>
+          <p class="hint success">✓ Pin confirmed. Not shown publicly.</p>
         {:else}
           <p class="hint">Search and select to place a map pin. Not shown publicly.</p>
         {/if}

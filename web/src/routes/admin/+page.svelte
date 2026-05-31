@@ -29,7 +29,7 @@
   }
 </script>
 
-<svelte:head><title>Bookings — Sleeper Coaching Admin</title></svelte:head>
+<svelte:head><title>Bookings | Sleeper Coaching Admin</title></svelte:head>
 
 <div class="page-header">
   <h1>Bookings</h1>

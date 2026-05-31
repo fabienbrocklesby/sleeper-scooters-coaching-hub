@@ -42,7 +42,7 @@
   }
 </script>
 
-<svelte:head><title>Edit Coach — Sleeper Coaching Admin</title></svelte:head>
+<svelte:head><title>Edit Coach | Sleeper Coaching Admin</title></svelte:head>
 
 <div class="page-header">
   <a href="/admin/coaches" style="font-size: var(--text-sm); color: var(--color-text-muted);">&larr; Back to coaches</a>
@@ -122,7 +122,7 @@
         {/if}
       </div>
       {#if pinChanged && pinLat !== null}
-        <p class="hint success">✓ Pin updated — not shown publicly</p>
+        <p class="hint success">✓ Pin updated. Not shown publicly.</p>
       {:else if pinLat !== null}
         <p class="hint">Pin set at {pinLat.toFixed(3)}, {pinLng?.toFixed(3)}. Search above to move it.</p>
       {:else}

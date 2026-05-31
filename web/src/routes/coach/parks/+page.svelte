@@ -5,7 +5,7 @@
   let { data, form }: { data: PageData; form: ActionData } = $props()
 </script>
 
-<svelte:head><title>My Parks — Sleeper Coaching</title></svelte:head>
+<svelte:head><title>My Parks | Sleeper Coaching</title></svelte:head>
 
 <div class="page-header">
   <h1>My Parks</h1>

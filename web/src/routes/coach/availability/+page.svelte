@@ -68,7 +68,7 @@
   )
 </script>
 
-<svelte:head><title>Availability — Sleeper Coaching</title></svelte:head>
+<svelte:head><title>Availability | Sleeper Coaching</title></svelte:head>
 
 <div class="page-header">
   <h1>Availability</h1>
@@ -109,7 +109,7 @@
       <div class="slot-list">
         {#each daySlots as slot, i (slot.startTime + slot.endTime + i)}
           <div class="slot-row">
-            <span class="slot-time">{slot.startTime} – {slot.endTime}</span>
+            <span class="slot-time">{slot.startTime} to {slot.endTime}</span>
             <button class="btn btn-ghost remove-btn" type="button" onclick={() => removeSlot(i)}>
               Remove
             </button>
