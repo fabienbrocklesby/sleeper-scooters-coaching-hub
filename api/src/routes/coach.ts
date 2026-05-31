@@ -282,7 +282,7 @@ router.post('/friend-group-requests/:id/approve', async (c) => {
     if (parkRows[0]) locationName = parkRows[0].name
   }
 
-  const startsAt = new Date(`${req.preferredDate}T${req.preferredTime}:00Z`) // UTC, consistent with how lesson startsAt is stored across the app
+  const startsAt = new Date(`${req.preferredDate}T${req.preferredTime.slice(0, 5)}:00Z`) // UTC; slice to HH:MM since Postgres returns time as HH:MM:SS
 
   const result = await db.transaction(async (tx) => {
     const claimed = await tx.update(friendGroupRequests)

@@ -340,7 +340,7 @@ router.post('/:shareCode/signup', async (c) => {
       childName: body.childName,
       coachName: req.coachName,
       preferredDate: dateStr,
-      preferredTime: req.preferredTime,
+      preferredTime: req.preferredTime.slice(0, 5),
       shareUrl
     })
   ]
@@ -458,7 +458,7 @@ router.post('/:shareCode/invite', async (c) => {
         organizerName,
         coachName: req.coachName,
         preferredDate: dateStr,
-        preferredTime: req.preferredTime,
+        preferredTime: req.preferredTime.slice(0, 5),
         shareUrl
       }))
     )
