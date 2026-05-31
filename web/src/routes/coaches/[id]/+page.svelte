@@ -80,10 +80,13 @@
   let fgAvailableParks = $state<Skatepark[]>([])
   let fgShowParkPicker = $state(false)
   let fgShowForm = $state(false)
-  let fgParentName = $state('')
-  let fgParentEmail = $state('')
-  let fgChildName = $state('')
-  let fgChildAge = $state('')
+  let fgAttendeeName = $state('')
+  let fgIsAdult = $state(true)
+  let fgAttendeeEmail = $state('')
+  let fgGuardianName = $state('')
+  let fgGuardianEmail = $state('')
+  let fgGuardianPhone = $state('')
+  let fgAttendeeAge = $state('')
   let fgNotes = $state('')
   let fgLoading = $state(false)
   let fgError = $state<string | null>(null)
@@ -115,10 +118,20 @@
     fgShowParkPicker = false
     fgShowForm = false
     fgError = null
+    fgAttendeeName = ''
+    fgIsAdult = true
+    fgAttendeeEmail = ''
+    fgGuardianName = ''
+    fgGuardianEmail = ''
+    fgGuardianPhone = ''
+    fgAttendeeAge = ''
+    fgNotes = ''
   }
 
   async function submitFriendGroupRequest() {
-    if (!fgSelectedDate || !fgSelectedSlot || !fgParentName || !fgParentEmail || !fgChildName) return
+    if (!fgSelectedDate || !fgSelectedSlot || !fgAttendeeName) return
+    if (fgIsAdult && !fgAttendeeEmail) return
+    if (!fgIsAdult && (!fgGuardianName || !fgGuardianEmail || !fgGuardianPhone || !fgAttendeeAge)) return
     fgLoading = true
     fgError = null
     try {
@@ -127,13 +140,14 @@
         skateparkId: fgSelectedPark?.id ?? undefined,
         preferredDate: fgSelectedDate,
         preferredTime: fgSelectedSlot,
-        parentName: fgParentName,
-        parentEmail: fgParentEmail,
-        childName: fgChildName,
-        childAge: fgChildAge ? parseInt(fgChildAge, 10) : undefined,
+        parentName: fgIsAdult ? fgAttendeeName : fgGuardianName,
+        parentEmail: fgIsAdult ? fgAttendeeEmail : fgGuardianEmail,
+        parentPhone: fgIsAdult ? undefined : (fgGuardianPhone || undefined),
+        childName: fgAttendeeName,
+        childAge: fgIsAdult ? undefined : (fgAttendeeAge ? parseInt(fgAttendeeAge, 10) : undefined),
         notes: fgNotes || undefined
       })
-      goto(`/request/${result.shareCode}`)
+      goto(`/request/${result.shareCode}/manage?token=${result.manageToken}`)
     } catch (err) {
       fgError = err instanceof Error ? err.message : 'Failed to submit request. Please try again.'
     } finally {
@@ -333,34 +347,53 @@
               <div class="alert alert-error" style="margin-bottom: 16px;">{fgError}</div>
             {/if}
             <div class="fg-form">
-              <div class="fg-field-row">
-                <div class="field">
-                  <label class="label" for="fg-parent-name">Your name <span style="color:var(--color-danger)">*</span></label>
-                  <input id="fg-parent-name" type="text" bind:value={fgParentName} required />
-                </div>
-                <div class="field">
-                  <label class="label" for="fg-parent-email">Your email <span style="color:var(--color-danger)">*</span></label>
-                  <input id="fg-parent-email" type="email" bind:value={fgParentEmail} required />
-                </div>
-              </div>
-              <div class="fg-field-row">
-                <div class="field">
-                  <label class="label" for="fg-child-name">Child's name <span style="color:var(--color-danger)">*</span></label>
-                  <input id="fg-child-name" type="text" bind:value={fgChildName} required />
-                </div>
-                <div class="field">
-                  <label class="label" for="fg-child-age">Child's age</label>
-                  <input id="fg-child-age" type="number" min="3" max="18" bind:value={fgChildAge} />
-                </div>
-              </div>
               <div class="field">
-                <label class="label" for="fg-notes">Notes</label>
+                <label class="label" for="fg-attendee-name">Full name</label>
+                <input id="fg-attendee-name" type="text" bind:value={fgAttendeeName} required placeholder="Alex Smith" />
+              </div>
+
+              <div class="field age-check-field">
+                <label class="toggle-label">
+                  <input type="checkbox" bind:checked={fgIsAdult} />
+                  <span>I'm 18 or over</span>
+                </label>
+              </div>
+
+              {#if fgIsAdult}
+                <div class="field">
+                  <label class="label" for="fg-attendee-email">Your email</label>
+                  <input id="fg-attendee-email" type="email" bind:value={fgAttendeeEmail} required placeholder="alex@example.com" />
+                </div>
+              {:else}
+                <div class="minor-section">
+                  <div class="minor-section-label">Guardian details</div>
+                  <div class="field">
+                    <label class="label" for="fg-guardian-name">Guardian's full name</label>
+                    <input id="fg-guardian-name" type="text" bind:value={fgGuardianName} required placeholder="Jane Smith" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="fg-guardian-email">Guardian's email</label>
+                    <input id="fg-guardian-email" type="email" bind:value={fgGuardianEmail} required placeholder="jane@example.com" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="fg-guardian-phone">Guardian's phone</label>
+                    <input id="fg-guardian-phone" type="tel" bind:value={fgGuardianPhone} required placeholder="021 123 4567" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="fg-attendee-age">Your age</label>
+                    <input id="fg-attendee-age" type="number" bind:value={fgAttendeeAge} required min="3" max="17" placeholder="14" />
+                  </div>
+                </div>
+              {/if}
+
+              <div class="field">
+                <label class="label" for="fg-notes">Notes (optional)</label>
                 <textarea id="fg-notes" rows="2" bind:value={fgNotes} placeholder="Anything the coach should know..."></textarea>
               </div>
               <button
                 class="btn btn-primary"
                 onclick={submitFriendGroupRequest}
-                disabled={fgLoading || !fgParentName || !fgParentEmail || !fgChildName}
+                disabled={fgLoading || !fgAttendeeName || (fgIsAdult ? !fgAttendeeEmail : (!fgGuardianName || !fgGuardianEmail || !fgGuardianPhone || !fgAttendeeAge))}
               >
                 {fgLoading ? 'Submitting...' : 'Create request & get share link'}
               </button>
@@ -504,5 +537,18 @@
   }
   .fg-form { display: flex; flex-direction: column; gap: 0; }
   .fg-intro-text { font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: 20px; }
-  .fg-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .age-check-field { margin-bottom: 12px; }
+  .toggle-label {
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer; font-size: var(--text-sm); color: var(--color-text-muted);
+  }
+  .minor-section {
+    background: var(--color-surface-2); border: 1px solid var(--color-border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 4px;
+  }
+  .minor-section-label {
+    font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--color-text-dim); margin-bottom: 16px;
+  }
 </style>

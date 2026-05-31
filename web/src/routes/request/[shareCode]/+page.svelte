@@ -4,6 +4,8 @@
   import { page } from '$app/state'
 
   let { data, form }: { data: PageData; form: ActionData } = $props()
+
+  let isAdult = $state(true)
 </script>
 
 <svelte:head><title>Friend Group Request — Sleeper Coaching</title></svelte:head>
@@ -84,28 +86,48 @@
           {/if}
 
           <form method="POST" action="?/signup" use:enhance class="signup-form">
-            <div class="field-row">
-              <div class="field">
-                <label class="label" for="parentName">Your name <span class="req">*</span></label>
-                <input id="parentName" name="parentName" type="text" required />
-              </div>
-              <div class="field">
-                <label class="label" for="parentEmail">Your email <span class="req">*</span></label>
-                <input id="parentEmail" name="parentEmail" type="email" required />
-              </div>
-            </div>
-            <div class="field-row">
-              <div class="field">
-                <label class="label" for="childName">Child's name <span class="req">*</span></label>
-                <input id="childName" name="childName" type="text" required />
-              </div>
-              <div class="field">
-                <label class="label" for="childAge">Child's age</label>
-                <input id="childAge" name="childAge" type="number" min="3" max="18" />
-              </div>
-            </div>
             <div class="field">
-              <label class="label" for="notes">Notes</label>
+              <label class="label" for="attendeeName">Full name <span class="req">*</span></label>
+              <input id="attendeeName" name="attendeeName" type="text" required placeholder="Alex Smith" />
+            </div>
+
+            <div class="field age-check-field">
+              <label class="toggle-label">
+                <input type="checkbox" bind:checked={isAdult} />
+                <input type="hidden" name="isAdult" value={isAdult ? '1' : '0'} />
+                <span>I'm 18 or over</span>
+              </label>
+            </div>
+
+            {#if isAdult}
+              <div class="field">
+                <label class="label" for="attendeeEmail">Your email <span class="req">*</span></label>
+                <input id="attendeeEmail" name="attendeeEmail" type="email" required placeholder="alex@example.com" />
+              </div>
+            {:else}
+              <div class="minor-section">
+                <div class="minor-section-label">Guardian details</div>
+                <div class="field">
+                  <label class="label" for="guardianName">Guardian's full name <span class="req">*</span></label>
+                  <input id="guardianName" name="guardianName" type="text" required placeholder="Jane Smith" />
+                </div>
+                <div class="field">
+                  <label class="label" for="guardianEmail">Guardian's email <span class="req">*</span></label>
+                  <input id="guardianEmail" name="guardianEmail" type="email" required placeholder="jane@example.com" />
+                </div>
+                <div class="field">
+                  <label class="label" for="guardianPhone">Guardian's phone <span class="req">*</span></label>
+                  <input id="guardianPhone" name="guardianPhone" type="tel" required placeholder="021 123 4567" />
+                </div>
+                <div class="field">
+                  <label class="label" for="attendeeAge">Your age <span class="req">*</span></label>
+                  <input id="attendeeAge" name="attendeeAge" type="number" required min="3" max="17" placeholder="14" />
+                </div>
+              </div>
+            {/if}
+
+            <div class="field">
+              <label class="label" for="notes">Notes (optional)</label>
               <textarea id="notes" name="notes" rows="2" placeholder="Anything the coach should know..."></textarea>
             </div>
             <button class="btn btn-primary" type="submit">Sign up for this session</button>
@@ -173,7 +195,20 @@
   }
   .signup-panel h2 { font-size: var(--text-base); font-weight: 700; margin-bottom: 20px; }
 
-  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .req { color: var(--color-danger); }
   textarea { resize: vertical; min-height: 60px; }
+
+  .age-check-field { margin-bottom: 12px; }
+  .toggle-label {
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer; font-size: var(--text-sm); color: var(--color-text-muted);
+  }
+  .minor-section {
+    background: var(--color-surface-2); border: 1px solid var(--color-border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 4px;
+  }
+  .minor-section-label {
+    font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--color-text-dim); margin-bottom: 16px;
+  }
 </style>

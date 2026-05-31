@@ -33,6 +33,7 @@ router.post('/', async (c) => {
     preferredTime: string
     parentName: string
     parentEmail: string
+    parentPhone?: string
     childName: string
     childAge?: number
     notes?: string
@@ -99,6 +100,7 @@ router.post('/', async (c) => {
       requestId: request.id,
       parentName: body.parentName,
       parentEmail: body.parentEmail,
+      parentPhone: body.parentPhone ?? null,
       childName: body.childName,
       childAge: body.childAge ?? null,
       notes: body.notes ?? null
@@ -269,6 +271,7 @@ router.post('/:shareCode/signup', async (c) => {
   let body: {
     parentName: string
     parentEmail: string
+    parentPhone?: string
     childName: string
     childAge?: number
     notes?: string
@@ -298,6 +301,7 @@ router.post('/:shareCode/signup', async (c) => {
     requestId: req.id,
     parentName: body.parentName,
     parentEmail: body.parentEmail,
+    parentPhone: body.parentPhone ?? null,
     childName: body.childName,
     childAge: body.childAge ?? null,
     notes: body.notes ?? null

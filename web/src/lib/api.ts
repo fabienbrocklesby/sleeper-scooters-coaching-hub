@@ -208,8 +208,8 @@ export const api = {
   // Friend groups — public
   createFriendGroupRequest: (data: {
     coachId: string; skateparkId?: string; preferredDate: string; preferredTime: string
-    parentName: string; parentEmail: string; childName: string; childAge?: number; notes?: string
-  }) => apiFetch<{ id: string; shareCode: string }>('/api/friend-groups', {
+    parentName: string; parentEmail: string; parentPhone?: string; childName: string; childAge?: number; notes?: string
+  }) => apiFetch<{ id: string; shareCode: string; manageToken: string }>('/api/friend-groups', {
     method: 'POST', body: JSON.stringify(data)
   }),
 
@@ -220,7 +220,7 @@ export const api = {
     apiFetch<FriendGroupManageView>(`/api/friend-groups/${shareCode}/manage?token=${encodeURIComponent(token)}`),
 
   joinFriendGroup: (shareCode: string, data: {
-    parentName: string; parentEmail: string; childName: string; childAge?: number; notes?: string
+    parentName: string; parentEmail: string; parentPhone?: string; childName: string; childAge?: number; notes?: string
   }) => apiFetch<{ id: string }>(`/api/friend-groups/${shareCode}/signup`, {
     method: 'POST', body: JSON.stringify(data)
   }),
