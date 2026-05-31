@@ -43,6 +43,7 @@ export interface Coach {
   privateRateNzd: number; groupRateNzd: number; groupMaxParticipants: number
   bookingWindowMinDays: number; bookingWindowMaxDays: number; friendGroupMinParticipants: number
   address?: string | null; latitude: number | null; longitude: number | null
+  isSponsored: boolean
   skateparks?: Skatepark[]
 }
 

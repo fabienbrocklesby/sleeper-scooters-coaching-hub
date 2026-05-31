@@ -164,6 +164,16 @@
       />
       <label for="isActive" style="margin:0; font-size: var(--text-sm); color: var(--color-text-muted);">Active</label>
     </div>
+    <div class="field" style="display:flex; align-items:center; gap:10px;">
+      <input
+        id="isSponsored"
+        name="isSponsored"
+        type="checkbox"
+        style="width:auto;"
+        checked={coach.isSponsored}
+      />
+      <label for="isSponsored" style="margin:0; font-size: var(--text-sm); color: var(--color-text-muted);">Sleeper sponsored rider</label>
+    </div>
     <button class="btn btn-primary" type="submit">Save Changes</button>
   </form>
 </div>

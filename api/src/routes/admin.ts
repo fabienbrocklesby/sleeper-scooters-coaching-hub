@@ -21,6 +21,7 @@ router.post('/coaches', async (c) => {
     email: string; password: string
     address?: string | null
     latitude?: number | null; longitude?: number | null
+    isSponsored?: boolean
   }>()
   const passwordHash = await bcrypt.hash(body.password, 12)
   const [user] = await db.insert(users).values({
@@ -34,6 +35,7 @@ router.post('/coaches', async (c) => {
     address: body.address ?? null,
     latitude: body.latitude ?? null,
     longitude: body.longitude ?? null,
+    isSponsored: body.isSponsored ?? false,
   }).returning()
   return c.json(coach, 201)
 })
@@ -46,6 +48,7 @@ router.put('/coaches/:id', async (c) => {
     privateRateNzd: number; groupRateNzd: number
     groupMaxParticipants: number
     isActive: boolean
+    isSponsored: boolean
     address: string | null
     latitude: number | null; longitude: number | null
   }>>()
@@ -61,6 +64,7 @@ router.put('/coaches/:id', async (c) => {
   if (body.groupMaxParticipants !== undefined)
     update.groupMaxParticipants = Math.min(Math.max(1, Math.round(body.groupMaxParticipants)), 8)
   if (body.isActive !== undefined) update.isActive = body.isActive
+  if (body.isSponsored !== undefined) update.isSponsored = body.isSponsored
   if (body.address !== undefined) update.address = body.address
   if (body.latitude !== undefined) update.latitude = body.latitude
   if (body.longitude !== undefined) update.longitude = body.longitude

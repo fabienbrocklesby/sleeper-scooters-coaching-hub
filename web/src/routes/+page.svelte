@@ -73,7 +73,7 @@
         Not just any rider<br />gets to coach here.
       </p>
       <p class="statement-body">
-        We only accept riders who are genuinely exceptional. Nationally ranked, internationally experienced, capable of progressing your riding at any level. The application process is proper and we turn plenty of people away.
+        Coaches here are Sleeper's own sponsored riders, plus a small group of fully vetted athletes who made it through a proper application. Nationally ranked, internationally experienced, and capable of progressing your riding at any level. We turn plenty of people away.
       </p>
     </div>
   </section>

@@ -30,6 +30,7 @@ export const coaches = pgTable('coaches', {
   latitude: doublePrecision('latitude'),
   longitude: doublePrecision('longitude'),
   isActive: boolean('is_active').notNull().default(true),
+  isSponsored: boolean('is_sponsored').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 })
 

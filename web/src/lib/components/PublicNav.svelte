@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
 	import { page } from '$app/stores'
+	import { fly } from 'svelte/transition'
 
 	let scrolled = $state(false)
 	let menuOpen = $state(false)
@@ -44,15 +45,21 @@
 		aria-expanded={menuOpen}
 	>
 		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ham-icon" class:ham-open={menuOpen}>
-			<line class="ham-l1" x1="3" y1="6" x2="21" y2="6"/>
+			<line class="ham-l1" x1="3" y1="12" x2="21" y2="12"/>
 			<line class="ham-l2" x1="3" y1="12" x2="21" y2="12"/>
-			<line class="ham-l3" x1="3" y1="18" x2="21" y2="18"/>
+			<line class="ham-l3" x1="3" y1="12" x2="21" y2="12"/>
 		</svg>
 	</button>
 </header>
 
 {#if menuOpen}
-	<div class="mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation menu">
+	<div
+		class="mobile-menu"
+		role="dialog"
+		aria-modal="true"
+		aria-label="Navigation menu"
+		transition:fly={{ y: -10, duration: 200, opacity: 0 }}
+	>
 		<nav class="mobile-nav" aria-label="Mobile navigation">
 			<a href="/coaches" class="mobile-link mobile-link-primary" onclick={closeMenu}>
 				Find a coach
@@ -123,7 +130,9 @@
 			transform 150ms var(--ease-standard);
 	}
 
-	.nav-logo:hover { opacity: 0.7; }
+	@media (hover: hover) {
+		.nav-logo:hover { opacity: 0.7; }
+	}
 	.nav-logo:active { transform: scale(0.93); transition-duration: 80ms; }
 
 	.nav-logo-img {
@@ -149,30 +158,30 @@
 		border-radius: var(--radius-sm);
 		font-size: var(--text-sm);
 		font-weight: 500;
-		/* Default: assume dark/photo background, use light text */
 		color: rgba(255, 255, 255, 0.65);
 		transition:
 			color var(--dur-fast) ease,
 			background-color var(--dur-fast) ease;
 	}
 
-	.nav-link:hover {
-		color: rgba(255, 255, 255, 0.95);
-		background: rgba(255, 255, 255, 0.07);
+	@media (hover: hover) {
+		.nav-link:hover {
+			color: rgba(255, 255, 255, 0.95);
+			background: rgba(255, 255, 255, 0.07);
+		}
+
+		.scrolled .nav-link:hover {
+			color: var(--color-text);
+			background: var(--color-surface-2);
+		}
 	}
 
 	.nav-link.active {
 		color: rgba(255, 255, 255, 0.95);
 	}
 
-	/* When scrolled — nav has dark surface bg so white text still works */
 	.scrolled .nav-link {
 		color: var(--color-text-muted);
-	}
-
-	.scrolled .nav-link:hover {
-		color: var(--color-text);
-		background: var(--color-surface-2);
 	}
 
 	.scrolled .nav-link.active {
@@ -186,8 +195,8 @@
 		transition: opacity var(--dur-fast) ease;
 	}
 
-	.nav-link:hover .ext-icon {
-		opacity: 0.7;
+	@media (hover: hover) {
+		.nav-link:hover .ext-icon { opacity: 0.7; }
 	}
 
 	/* CTA button */
@@ -210,10 +219,18 @@
 			transform 120ms ease;
 	}
 
-	.nav-cta:hover {
-		border-color: rgba(255, 255, 255, 0.5);
-		background: rgba(255, 255, 255, 0.09);
-		color: #fff;
+	@media (hover: hover) {
+		.nav-cta:hover {
+			border-color: rgba(255, 255, 255, 0.5);
+			background: rgba(255, 255, 255, 0.09);
+			color: #fff;
+		}
+
+		.scrolled .nav-cta:hover {
+			border-color: var(--color-text-muted);
+			color: var(--color-text);
+			background: var(--color-surface-2);
+		}
 	}
 
 	.nav-cta:active {
@@ -226,47 +243,43 @@
 		color: var(--color-text-muted);
 	}
 
-	.scrolled .nav-cta:hover {
-		border-color: var(--color-text-muted);
-		color: var(--color-text);
-		background: var(--color-surface-2);
-	}
-
 	/* Hamburger */
 	.hamburger {
 		display: none;
 		align-items: center;
 		justify-content: center;
-		width: 40px;
-		height: 40px;
+		width: 44px;
+		height: 44px;
 		border-radius: var(--radius-sm);
 		color: rgba(255, 255, 255, 0.85);
 		background: transparent;
 		border: none;
 		cursor: pointer;
 		flex-shrink: 0;
-		margin-left: 4px;
 		transition:
 			background-color var(--dur-fast) ease,
 			color var(--dur-fast) ease;
 	}
 
-	.hamburger:hover {
-		background: rgba(255, 255, 255, 0.08);
-		color: #fff;
+	@media (hover: hover) {
+		.hamburger:hover {
+			background: rgba(255, 255, 255, 0.08);
+			color: #fff;
+		}
+
+		.scrolled .hamburger:hover {
+			color: var(--color-text);
+			background: var(--color-surface-2);
+		}
 	}
 
 	.hamburger:active {
-		background: rgba(255, 255, 255, 0.12);
+		background: rgba(255, 255, 255, 0.14);
+		transform: scale(0.92);
 	}
 
 	.scrolled .hamburger {
 		color: var(--color-text-muted);
-	}
-
-	.scrolled .hamburger:hover {
-		color: var(--color-text);
-		background: var(--color-surface-2);
 	}
 
 	.ham-icon {
@@ -275,27 +288,27 @@
 		overflow: visible;
 	}
 
+	/* All ham lines start at y=12 (SVG center). Offset them in closed state.
+	   transform-box:fill-box + transform-origin:center makes all three
+	   rotate around the same point (12,12), so the X is always symmetric. */
 	.ham-l1,
 	.ham-l2,
 	.ham-l3 {
+		transform-box: fill-box;
 		transform-origin: center;
 		transition:
-			transform 250ms cubic-bezier(0.4, 0, 0.2, 1),
+			transform 260ms cubic-bezier(0.4, 0, 0.2, 1),
 			opacity 200ms ease;
 	}
 
-	.ham-open .ham-l1 {
-		transform: translateY(6px) rotate(45deg);
-	}
+	/* Closed: spread lines to hamburger positions */
+	.ham-l1 { transform: translateY(-6px); }
+	.ham-l3 { transform: translateY(6px); }
 
-	.ham-open .ham-l2 {
-		opacity: 0;
-		transform: scaleX(0);
-	}
-
-	.ham-open .ham-l3 {
-		transform: translateY(-6px) rotate(-45deg);
-	}
+	/* Open: all lines at y=12, rotate into X */
+	.ham-open .ham-l1 { transform: rotate(45deg); }
+	.ham-open .ham-l2 { opacity: 0; transform: scaleX(0); }
+	.ham-open .ham-l3 { transform: rotate(-45deg); }
 
 	/* Mobile menu overlay */
 	.mobile-menu {
@@ -307,19 +320,7 @@
 		display: flex;
 		flex-direction: column;
 		padding: 40px 28px 48px;
-		animation: menu-in 200ms cubic-bezier(0.19, 1, 0.22, 1) both;
 		overflow-y: auto;
-	}
-
-	@keyframes menu-in {
-		from {
-			opacity: 0;
-			transform: translateY(-8px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
 	}
 
 	.mobile-nav {
@@ -342,20 +343,27 @@
 		transition:
 			color var(--dur-fast) ease,
 			transform 180ms cubic-bezier(0.4, 0, 0.2, 1);
-		/* Stagger entrance */
 	}
 
 	.mobile-link:last-child {
 		border-bottom: none;
 	}
 
-	.mobile-link:hover {
-		color: var(--color-text);
-		transform: translateX(6px);
+	@media (hover: hover) {
+		.mobile-link:hover {
+			color: var(--color-text);
+			transform: translateX(6px);
+		}
+
+		.mobile-link-dim:hover {
+			color: var(--color-text-muted);
+		}
 	}
 
 	.mobile-link:active {
+		color: var(--color-text);
 		transform: translateX(3px) scale(0.98);
+		transition-duration: 80ms;
 	}
 
 	.mobile-link-primary {
@@ -367,10 +375,6 @@
 		font-size: 1.1rem;
 		font-weight: 600;
 		color: var(--color-text-dim);
-	}
-
-	.mobile-link-dim:hover {
-		color: var(--color-text-muted);
 	}
 
 	.mobile-link.active {
@@ -400,12 +404,13 @@
 
 		.hamburger {
 			display: flex;
+			margin-left: auto;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.mobile-menu {
-			animation: none;
+			transition: none !important;
 		}
 		.ham-l1, .ham-l2, .ham-l3 {
 			transition: none;

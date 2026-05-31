@@ -20,7 +20,12 @@
     {/if}
   </div>
   <div class="info">
-    <div class="name">{coach.name}</div>
+    <div class="name-row">
+      <div class="name">{coach.name}</div>
+      {#if coach.isSponsored}
+        <span class="sponsored-badge">Sponsored</span>
+      {/if}
+    </div>
     <div class="city">{coach.city}</div>
     {#if coach.specialties.length > 0}
       <div class="specialties">
@@ -84,10 +89,33 @@
     flex: 1;
   }
 
+  .name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
   .name {
     font-size: var(--text-lg);
     font-weight: 700;
     color: var(--color-text);
+  }
+
+  .sponsored-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--color-accent-dim);
+    color: var(--color-accent);
+    border: 1px solid rgba(192, 57, 43, 0.25);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .city {

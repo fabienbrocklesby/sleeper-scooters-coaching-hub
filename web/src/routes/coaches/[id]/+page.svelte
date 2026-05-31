@@ -181,6 +181,14 @@
     </div>
     <div class="coach-hero-info">
       <h1>{coach.name}</h1>
+      {#if coach.isSponsored}
+        <div class="sponsored-badge">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="badge-icon">
+            <path d="M8 2L9.5 6H14l-3.7 2.7 1.4 4.3L8 10.4l-3.7 2.6 1.4-4.3L2 6h4.5z"/>
+          </svg>
+          Sleeper Sponsored Rider
+        </div>
+      {/if}
       <div class="coach-meta">
         <span>{coach.city}</span>
         {#if coach.instagram}
@@ -443,6 +451,30 @@
 
   .coach-hero-info { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
   .coach-hero-info h1 { font-size: var(--text-2xl); font-weight: 800; letter-spacing: -0.02em; }
+
+  .sponsored-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--color-accent-dim);
+    color: var(--color-accent);
+    border: 1px solid rgba(192, 57, 43, 0.25);
+    width: fit-content;
+  }
+
+  .badge-icon {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    fill: var(--color-accent);
+    stroke: none;
+  }
 
   .coach-meta { display: flex; gap: 16px; align-items: center; color: var(--color-text-muted); font-size: var(--text-sm); }
   .ig-link { color: var(--color-accent); }
