@@ -27,7 +27,6 @@ Full-stack coaching platform for Sleeper Scooters. Handles coach onboarding, les
 │       ├── coach/        # Coach dashboard: availability, parks, profile
 │       ├── coaches/      # Public coach directory
 │       └── book/         # Customer booking flow
-├── docs/         # Specs and implementation plans
 └── docker-compose.yml
 ```
 
@@ -77,4 +76,8 @@ docker-compose up -d
 
 ## License
 
-MIT
+Copyright (c) 2026 Fabien Brocklesby. All rights reserved.
+
+This is proprietary software. No part of this repository may be copied,
+modified, distributed, or used without the express written permission of
+the copyright holder. See [LICENSE](LICENSE) for details.
